@@ -10,6 +10,22 @@ import { themeManager } from '@/utils/theme';
 
 import type { ThemeConfig } from '@/types/theme';
 
+interface ParticleVelocity {
+    x: number;
+    y: number;
+}
+
+interface ParticleGraphics extends Graphics {
+    velocity?: ParticleVelocity;
+}
+
+interface WindowWithDebug extends Window {
+    app?: PodmanCelebrationApp;
+    logger?: unknown;
+    themeManager?: unknown;
+    soundManager?: unknown;
+}
+
 class PodmanCelebrationApp {
     private app: Application;
     private mainContainer: Container;
@@ -209,7 +225,8 @@ class PodmanCelebrationApp {
             );
 
             // Add simple animation data
-            (particle as any).velocity = {
+            const particleWithVelocity = particle as ParticleGraphics;
+            particleWithVelocity.velocity = {
                 x: (Math.random() - 0.5) * 2,
                 y: Math.random() * 2 + 1,
             };
@@ -356,7 +373,7 @@ class PodmanCelebrationApp {
     }
 
     private startGameLoop(): void {
-        const gameLoop = () => {
+        const gameLoop = (): void => {
             performanceMonitor.startFrame();
 
             performanceMonitor.startUpdate();
@@ -386,8 +403,9 @@ class PodmanCelebrationApp {
         this.mainContainer.children.forEach(child => {
             if (child instanceof Container) {
                 child.children.forEach(particle => {
-                    if ((particle as any).velocity) {
-                        const velocity = (particle as any).velocity;
+                    const particleWithVelocity = particle as ParticleGraphics;
+                    if (particleWithVelocity.velocity) {
+                        const velocity = particleWithVelocity.velocity;
                         particle.position.x += velocity.x;
                         particle.position.y += velocity.y;
 
@@ -509,24 +527,27 @@ const app = new PodmanCelebrationApp();
 
 // Start the application when DOM is ready
 if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => app.initialize());
+    document.addEventListener('DOMContentLoaded', () => {
+        void app.initialize();
+    });
 } else {
-    app.initialize();
+    void app.initialize();
 }
 
 // Handle page unload - use a more lenient approach
 window.addEventListener('beforeunload', () => {
     try {
         app.destroy();
-    } catch (error) {
+    } catch {
         // Ignore cleanup errors during page unload
     }
 });
 
 // Export for debugging in development
 if (process.env.NODE_ENV === 'development') {
-    (window as any).app = app;
-    (window as any).logger = logger;
-    (window as any).themeManager = themeManager;
-    (window as any).soundManager = soundManager;
+    const windowWithDebug = window as WindowWithDebug;
+    windowWithDebug.app = app;
+    windowWithDebug.logger = logger;
+    windowWithDebug.themeManager = themeManager;
+    windowWithDebug.soundManager = soundManager;
 }

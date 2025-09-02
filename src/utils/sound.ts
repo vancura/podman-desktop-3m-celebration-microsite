@@ -28,17 +28,15 @@ export class SoundManager {
     }
 
     private setupUserInteractionHandler(): void {
-        const initializeOnInteraction = async () => {
+        const initializeOnInteraction = async (): Promise<void> => {
             if (!this.initialized) {
                 try {
-                    await sound.init();
+                    // sound.init() is not a Promise in @pixi/sound, but handle it safely
+                    sound.init();
                     this.initialized = true;
                     logger.info('SoundManager initialized after user interaction');
 
-                    // Remove the event listeners after successful initialization
-                    document.removeEventListener('click', initializeOnInteraction);
-                    document.removeEventListener('keydown', initializeOnInteraction);
-                    document.removeEventListener('touchstart', initializeOnInteraction);
+                    // Event listeners will auto-remove due to { once: true } option
                 } catch (error) {
                     logger.warn('Failed to initialize sound system', error);
                 }
@@ -46,9 +44,27 @@ export class SoundManager {
         };
 
         // Listen for any user interaction to initialize audio
-        document.addEventListener('click', initializeOnInteraction, { once: true });
-        document.addEventListener('keydown', initializeOnInteraction, { once: true });
-        document.addEventListener('touchstart', initializeOnInteraction, { once: true });
+        document.addEventListener(
+            'click',
+            () => {
+                void initializeOnInteraction();
+            },
+            { once: true }
+        );
+        document.addEventListener(
+            'keydown',
+            () => {
+                void initializeOnInteraction();
+            },
+            { once: true }
+        );
+        document.addEventListener(
+            'touchstart',
+            () => {
+                void initializeOnInteraction();
+            },
+            { once: true }
+        );
 
         logger.info('SoundManager setup - waiting for user interaction');
     }
@@ -122,7 +138,13 @@ export class SoundManager {
                 loop: options.loop ?? false,
             };
 
-            soundInstance.play(playOptions);
+            // Play sound (result might be a Promise or void, handle both)
+            const playResult = soundInstance.play(playOptions);
+            if (playResult && typeof playResult.catch === 'function') {
+                void playResult.catch((error: Error) => {
+                    logger.error(`Failed to play sound: ${name}`, error);
+                });
+            }
             logger.debug(`Playing sound: ${name}`, playOptions);
         } catch (error) {
             logger.error(`Failed to play sound: ${name}`, error);

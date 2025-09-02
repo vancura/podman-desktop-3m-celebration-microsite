@@ -125,7 +125,14 @@ class Logger {
         // Monitor memory usage if available
         if ('memory' in performance) {
             setInterval(() => {
-                const memory = (performance as any).memory;
+                const perfWithMemory = performance as Performance & {
+                    memory?: {
+                        usedJSHeapSize: number;
+                        totalJSHeapSize: number;
+                        jsHeapSizeLimit: number;
+                    };
+                };
+                const memory = perfWithMemory.memory;
                 if (memory) {
                     this.performanceMetrics.memoryUsage = memory.usedJSHeapSize;
                 }

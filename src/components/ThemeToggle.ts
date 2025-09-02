@@ -48,11 +48,14 @@ export class ThemeToggle extends Container {
         this.addChild(this.background);
 
         // Create theme buttons
-        const themes: Theme[] = ['light', 'dark', 'system'];
-        const labels = ['☀️', '🌙', '⚙️'];
+        const themeConfigs: Array<{ theme: Theme; label: string }> = [
+            { theme: 'light', label: '☀️' },
+            { theme: 'dark', label: '🌙' },
+            { theme: 'system', label: '⚙️' },
+        ];
 
-        themes.forEach((theme, index) => {
-            const button = this.createButton(theme, labels[index], index);
+        themeConfigs.forEach((config, index) => {
+            const button = this.createButton(config.theme, config.label, index);
             this.buttons.push(button);
             this.addChild(button.container);
         });

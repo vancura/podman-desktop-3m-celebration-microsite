@@ -41,7 +41,14 @@ export class PerformanceMonitor {
 
     private initializeMemoryTracking(): void {
         if ('memory' in performance) {
-            const memory = (performance as any).memory;
+            const perfWithMemory = performance as Performance & {
+                memory?: {
+                    usedJSHeapSize: number;
+                    totalJSHeapSize: number;
+                    jsHeapSizeLimit: number;
+                };
+            };
+            const memory = perfWithMemory.memory;
             if (memory) {
                 this.stats.memoryUsage = {
                     used: memory.usedJSHeapSize,
@@ -126,7 +133,14 @@ export class PerformanceMonitor {
 
     private updateMemoryUsage(): void {
         if ('memory' in performance) {
-            const memory = (performance as any).memory;
+            const perfWithMemory = performance as Performance & {
+                memory?: {
+                    usedJSHeapSize: number;
+                    totalJSHeapSize: number;
+                    jsHeapSizeLimit: number;
+                };
+            };
+            const memory = perfWithMemory.memory;
             if (memory && this.stats.memoryUsage) {
                 this.stats.memoryUsage.used = memory.usedJSHeapSize;
                 this.stats.memoryUsage.total = memory.totalJSHeapSize;
