@@ -138,10 +138,11 @@ export class SoundManager {
                 loop: options.loop ?? false,
             };
 
-            // Play sound (result might be a Promise or void, handle both)
+            // Play sound (result might be Promise<IMediaInstance> or IMediaInstance)
             const playResult = soundInstance.play(playOptions);
-            if (playResult && typeof playResult.catch === 'function') {
-                void playResult.catch((error: Error) => {
+            // Check if it's a Promise by looking for 'then' method
+            if (playResult && typeof playResult === 'object' && 'then' in playResult) {
+                void (playResult as Promise<unknown>).catch((error: Error) => {
                     logger.error(`Failed to play sound: ${name}`, error);
                 });
             }

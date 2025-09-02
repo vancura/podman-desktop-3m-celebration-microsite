@@ -122,15 +122,14 @@ export const pixiConfig: PixiConfig = {
     },
 };
 
-interface NavigatorWithGPU extends Navigator {
-    gpu?: {
-        requestAdapter: (options?: unknown) => Promise<unknown>;
-    };
-}
-
 const detectWebGPUSupport = (): boolean => {
-    const navigatorWithGPU = navigator as NavigatorWithGPU;
-    return !!navigatorWithGPU.gpu && 'requestAdapter' in navigatorWithGPU.gpu;
+    // Check for WebGPU support without complex typing
+    const nav = navigator as Navigator & {
+        gpu?: {
+            requestAdapter?: (options?: unknown) => Promise<unknown>;
+        };
+    };
+    return !!nav.gpu?.requestAdapter;
 };
 
 export const getApplicationOptions = (): Partial<ApplicationOptions> => {
