@@ -1,0 +1,48 @@
+{
+  "recommendations": [
+    // Core TypeScript & JavaScript Stack
+    "ms-vscode.vscode-typescript-next",
+    "ms-vscode.vscode-json",
+    "redhat.vscode-yaml",
+    "esbenp.prettier-vscode",
+    "dbaeumer.vscode-eslint",
+
+    // Package Management & Dependencies
+    "christian-kohler.npm-intellisense",
+
+    // Enhanced Development Experience
+    "usernamehw.errorlens",
+    "gruntfuggly.todo-tree",
+    "aaron-bond.better-comments",
+    "oderwat.indent-rainbow",
+    "alefragnani.project-manager",
+
+    // Git & Version Control
+    "eamodio.gitlens",
+    "mhutchie.git-graph",
+    "donjayamanne.githistory",
+
+    // UI & Navigation
+    "PKief.material-icon-theme",
+    "christian-kohler.path-intellisense",
+    "formulahendry.auto-rename-tag",
+    "streetsidesoftware.code-spell-checker",
+
+    // Game Development & Canvas
+    "ms-vscode.hexeditor",
+    "bierner.color-info",
+    "bradlc.vscode-tailwindcss",
+
+    // Performance & Debugging
+    "ms-vscode.vscode-json",
+    "redhat.vscode-xml",
+
+    // Workspace Management
+    "ms-vscode.remote-explorer"
+  ],
+  "unwantedRecommendations": [
+    "sonarsource.sonarlint-vscode",
+    "svelte.svelte-vscode",
+    "unifiedjs.vscode-mdx"
+  ]
+}

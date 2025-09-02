@@ -1,0 +1,2 @@
+# Run lint-staged but allow warnings, fail only on errors
+npx lint-staged --allow-empty

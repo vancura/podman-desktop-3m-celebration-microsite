@@ -1,0 +1,64 @@
+# Dependencies and lock files
+node_modules
+package-lock.json
+pnpm-lock.yaml
+
+# Build outputs
+dist
+build
+.output
+.vercel
+.vite
+
+# Git and system files
+.git
+.DS_Store
+
+# Generated files
+vite.config.*.timestamp-*
+**/*.min.js
+**/*.min.css
+**/*.tsbuildinfo
+
+# Logs and temp files
+*.log
+*.tmp
+.pnpm-debug.log*
+
+# Environment files
+.env*
+!.env.example
+
+# Coverage reports
+coverage
+.nyc_output
+
+# IDE files
+.vscode/settings.json
+.idea
+.claude/
+
+# Cache directories
+.cache
+.rpt2_cache/
+.rts2_cache_cjs/
+.rts2_cache_es/
+.rts2_cache_umd/
+
+# Prettier config itself
+.prettierrc
+.prettierignore
+
+# ESLint cache and config
+.eslintcache
+.stylelintcache
+
+# Pixi.js specific - assets that shouldn't be formatted
+public/assets/**/*.json
+src/assets/**/*.json
+
+# Vercel deployment files
+.vercel
+
+# TypeScript declaration files (generated)
+**/*.d.ts

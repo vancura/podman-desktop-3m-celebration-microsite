@@ -1,0 +1,60 @@
+{
+    "semi": true,
+    "trailingComma": "es5",
+    "singleQuote": true,
+    "printWidth": 100,
+    "tabWidth": 4,
+    "useTabs": false,
+    "endOfLine": "lf",
+    "arrowParens": "avoid",
+    "bracketSpacing": true,
+    "quoteProps": "as-needed",
+    "plugins": ["prettier-plugin-organize-imports"],
+    "overrides": [
+        {
+            "files": ["*.md", "*.mdx"],
+            "options": {
+                "parser": "markdown",
+                "proseWrap": "preserve",
+                "printWidth": 80,
+                "tabWidth": 2
+            }
+        },
+        {
+            "files": ["*.json", "*.jsonc"],
+            "options": {
+                "tabWidth": 2,
+                "parser": "json"
+            }
+        },
+        {
+            "files": ["*.yml", "*.yaml"],
+            "options": {
+                "tabWidth": 2,
+                "parser": "yaml"
+            }
+        },
+        {
+            "files": ["*.css", "*.scss"],
+            "options": {
+                "parser": "css",
+                "tabWidth": 4,
+                "printWidth": 100,
+                "singleQuote": false,
+                "endOfLine": "lf",
+                "insertPragma": false,
+                "requirePragma": false,
+                "trailingComma": "none"
+            }
+        },
+        {
+            "files": ["*.html"],
+            "options": {
+                "parser": "html",
+                "tabWidth": 2,
+                "printWidth": 120,
+                "htmlWhitespaceSensitivity": "css"
+            }
+        }
+    ]
+}

@@ -1,0 +1,79 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      // Runs the Vite development server with hot reloading
+      "name": "Development Server",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "pnpm run dev",
+      "env": {
+        "NODE_ENV": "development"
+      },
+      "serverReadyAction": {
+        "pattern": "Local:\\s+(https?://[^\\s]+)",
+        "uriFormat": "%s",
+        "action": "openExternally"
+      }
+    },
+
+    {
+      // Builds the Pixi.js project for production
+      "name": "Build",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "pnpm run build",
+      "env": {
+        "NODE_ENV": "production"
+      }
+    },
+
+    {
+      // Previews the production build locally
+      "name": "Preview Build",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "pnpm run preview",
+      "env": {
+        "NODE_ENV": "production"
+      },
+      "serverReadyAction": {
+        "pattern": "Local:\\s+(https?://[^\\s]+)",
+        "uriFormat": "%s",
+        "action": "openExternally"
+      }
+    },
+
+    {
+      // Runs ESLint to check code quality
+      "name": "Lint",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "pnpm run lint"
+    },
+
+    {
+      // Runs ESLint with auto-fix and Prettier formatting
+      "name": "Lint & Format",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "pnpm run lint:fix && pnpm run format"
+    },
+
+    {
+      // Type checks the project without emitting files
+      "name": "Type Check",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "pnpm run type-check"
+    },
+
+    {
+      // Cleans the dist directory
+      "name": "Clean",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "pnpm run clean"
+    }
+  ]
+}

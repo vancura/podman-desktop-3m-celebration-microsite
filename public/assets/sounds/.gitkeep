@@ -1,0 +1,10 @@
+# Sound Assets Directory
+
+Place audio files here:
+- celebration.mp3 - Main celebration sound
+- click.mp3 - UI click feedback
+- hover.mp3 - UI hover feedback
+- success.mp3 - Success notification
+- ambient.mp3 - Background ambient sound
+
+For now, the app will gracefully handle missing sound files.

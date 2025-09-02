@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Celebrating Podman Desktop's 3 million downloads with an interactive microsite" />
+    <meta name="keywords" content="Podman, Desktop, 3 million, celebration, containers, microsite" />
+    <meta name="author" content="@vancura" />
+    <meta name="theme-color" content="#0066cc" />
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://podman-desktop-3m-celebration.vercel.app/" />
+    <meta property="og:title" content="Podman Desktop 3M Celebration" />
+    <meta
+      property="og:description"
+      content="Celebrating Podman Desktop's 3 million downloads with an interactive microsite"
+    />
+
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta property="twitter:url" content="https://podman-desktop-3m-celebration.vercel.app/" />
+    <meta property="twitter:title" content="Podman Desktop 3M Celebration" />
+    <meta
+      property="twitter:description"
+      content="Celebrating Podman Desktop's 3 million downloads with an interactive microsite"
+    />
+
+    <title>Podman Desktop 3M Celebration</title>
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        background: #000;
+        color: #fff;
+      }
+
+      #app {
+        width: 100vw;
+        height: 100vh;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      #pixi-canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        position: absolute;
+        top: 0;
+        left: 0;
+      }
+
+      #loading {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-size: 18px;
+        color: #0066cc;
+        z-index: 1000;
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      /* Prefers reduced motion */
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+
+      /* High contrast mode */
+      @media (prefers-contrast: high) {
+        body {
+          background: #000;
+          color: #fff;
+        }
+      }
+
+      /* Dark theme support */
+      @media (prefers-color-scheme: dark) {
+        body {
+          background: #000;
+          color: #fff;
+        }
+      }
+
+      /* Light theme support */
+      @media (prefers-color-scheme: light) {
+        body {
+          background: #fff;
+          color: #000;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <div id="loading" aria-live="polite">Loading Podman Desktop 3M Celebration...</div>
+      <canvas id="pixi-canvas" aria-label="Interactive Podman Desktop 3M Celebration Experience"></canvas>
+
+      <!-- Screen reader content -->
+      <div class="sr-only">
+        <h1>Podman Desktop 3 Million Downloads Celebration</h1>
+        <p>An interactive experience celebrating Podman Desktop reaching 3 million downloads.</p>
+        <p>Use arrow keys to navigate, space to interact, and escape to access settings.</p>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
