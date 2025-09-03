@@ -9,13 +9,14 @@ export class PerformancePanel extends Container {
     private fpsText!: Text;
     private statsText!: Text;
     private memoryText!: Text;
-    private isVisible = false;
+    private isVisible: boolean;
     private updateInterval: number | null = null;
     private themeConfig: ThemeConfig;
 
-    constructor(themeConfig: ThemeConfig) {
+    constructor(themeConfig: ThemeConfig, initiallyVisible = false) {
         super();
 
+        this.isVisible = initiallyVisible;
         this.themeConfig = themeConfig;
         this.createUI();
         this.position.set(10, 10);
@@ -31,9 +32,9 @@ export class PerformancePanel extends Container {
         // Create background with rounded corners
         this.background = new Graphics();
         this.background
-            .roundRect(0, 0, 300, 120, 8)
+            .rect(0, 0, 300, 130)
             .fill({ color: this.themeConfig.colors.surface, alpha: 0.9 })
-            .stroke({ width: 2, color: this.themeConfig.colors.primary, alpha: 0.5 });
+            .stroke({ width: 1, color: this.themeConfig.colors.primary });
         this.addChild(this.background);
 
         const headerStyle = new TextStyle({
@@ -45,9 +46,9 @@ export class PerformancePanel extends Container {
 
         const statsStyle = new TextStyle({
             fontFamily: 'monospace',
-            fontSize: 11,
+            fontSize: 12,
             fill: this.themeConfig.colors.text,
-            lineHeight: 16,
+            lineHeight: 14,
         });
 
         this.fpsText = new Text({
@@ -71,10 +72,10 @@ export class PerformancePanel extends Container {
             style: statsStyle,
         });
 
-        this.memoryText.position.set(10, 90);
+        this.memoryText.position.set(10, 100);
         this.addChild(this.memoryText);
 
-        this.visible = false;
+        this.visible = this.isVisible;
     }
 
     private startUpdating(): void {

@@ -237,7 +237,9 @@ class PodmanCelebrationApp {
 
     private setupUI(): void {
         if (pixiConfig.performance.enablePerformancePanel) {
-            this.performancePanel = new PerformancePanel(this.currentThemeConfig);
+            // Show performance panel by default in development mode.
+            const showByDefault = process.env.NODE_ENV === 'development';
+            this.performancePanel = new PerformancePanel(this.currentThemeConfig, showByDefault);
             this.app.stage.addChild(this.performancePanel);
         }
 
