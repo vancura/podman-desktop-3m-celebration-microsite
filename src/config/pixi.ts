@@ -98,9 +98,9 @@ export const pixiConfig: PixiConfig = {
     },
 
     textures: {
-        scaleMode: 'linear',
-        wrapMode: 'clamp-to-edge',
-        mipmap: true,
+        scaleMode: 'nearest',
+        wrapMode: 'repeat',
+        mipmap: false,
     },
 
     theme: {
@@ -139,6 +139,7 @@ export const getApplicationOptions = (): Partial<ApplicationOptions> => {
         backgroundAlpha: pixiConfig.rendering.transparent ? 0 : 1,
         resolution: pixiConfig.rendering.resolution,
         autoDensity: pixiConfig.rendering.autoDensity,
+        roundPixels: true,
     };
 
     // Prefer WebGPU when available, fall back to WebGL

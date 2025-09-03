@@ -2,6 +2,7 @@ import { Application, Container, Graphics, Text, TextStyle } from 'pixi.js';
 
 import { PerformancePanel } from './components/PerformancePanel';
 import { ThemeToggle } from './components/ThemeToggle';
+import { TilingBackground } from './components/TilingBackground';
 import { getApplicationOptions, pixiConfig } from './config/pixi';
 import { logger } from './utils/logger';
 import { performanceMonitor } from './utils/performance';
@@ -29,6 +30,7 @@ interface WindowWithDebug extends Window {
 class PodmanCelebrationApp {
     private app: Application;
     private mainContainer: Container;
+    private tilingBackground?: TilingBackground;
     private performancePanel?: PerformancePanel;
     private themeToggle?: ThemeToggle;
     private currentThemeConfig: ThemeConfig;
@@ -53,6 +55,9 @@ class PodmanCelebrationApp {
 
             // Initialize audio
             await this.initializeAudio();
+
+            // Initialize and add tiling background (behind all elements)
+            await this.initializeTilingBackground();
 
             // Create the main scene
             await this.createScene();
@@ -147,6 +152,64 @@ class PodmanCelebrationApp {
             } catch (error) {
                 logger.warn('Audio configuration failed, continuing without sound', error);
             }
+        }
+    }
+
+    private async initializeTilingBackground(): Promise<void> {
+        const bgInitStartTime = performance.now();
+
+        logger.info('Starting tiling background initialization in main app', {
+            screenWidth: this.app.screen.width,
+            screenHeight: this.app.screen.height,
+            theme: this.currentThemeConfig.theme,
+        });
+
+        try {
+            this.tilingBackground = new TilingBackground(this.currentThemeConfig);
+
+            // logger.debug('TilingBackground instance created, starting initialization');
+
+            // Initialize the background component
+            await this.tilingBackground.initialize();
+
+            /*
+            logger.debug('Adding tiling background to main container', {
+                containerChildrenBefore: this.mainContainer.children.length,
+                insertIndex: 0,
+            });
+            */
+
+            // Add to main container first (behind all other elements)
+            this.mainContainer.addChildAt(this.tilingBackground, 0);
+
+            /*
+            logger.debug('Setting initial background size', {
+                targetWidth: this.app.screen.width,
+                targetHeight: this.app.screen.height,
+            });
+            */
+
+            // Set initial size
+            this.tilingBackground.resize(this.app.screen.width, this.app.screen.height);
+
+            const bgInitEndTime = performance.now();
+
+            logger.info('Tiling background successfully initialized and added to scene', {
+                totalInitTime: bgInitEndTime - bgInitStartTime,
+                containerChildrenAfter: this.mainContainer.children.length,
+                backgroundZIndex: this.tilingBackground.zIndex,
+                textureInfo: this.tilingBackground.getTextureInfo(),
+            });
+        } catch (error) {
+            const bgInitEndTime = performance.now();
+
+            logger.error('Failed to initialize tiling background', {
+                error,
+                initTime: bgInitEndTime - bgInitStartTime,
+                screenDimensions: { width: this.app.screen.width, height: this.app.screen.height },
+                theme: this.currentThemeConfig.theme,
+            });
+            // Continue without background - the app should still work
         }
     }
 
@@ -300,6 +363,9 @@ class PodmanCelebrationApp {
 
         this.app.renderer.resize(clampedWidth, clampedHeight);
 
+        // Update tiling background size
+        this.tilingBackground?.resize(clampedWidth, clampedHeight);
+
         // Update UI component positions
         this.themeToggle?.positionInCorner(clampedWidth, clampedHeight, 'top-right');
 
@@ -394,12 +460,10 @@ class PodmanCelebrationApp {
     }
 
     private update(): void {
-        // Update scene animations
         this.updateAnimations();
     }
 
     private updateAnimations(): void {
-        // Simple particle animation
         this.mainContainer.children.forEach(child => {
             if (child instanceof Container) {
                 child.children.forEach(particle => {
@@ -425,6 +489,9 @@ class PodmanCelebrationApp {
     private updateTheme(): void {
         // Update renderer background
         this.app.renderer.background.color = this.currentThemeConfig.colors.background;
+
+        // Update tiling background
+        this.tilingBackground?.updateTheme(this.currentThemeConfig);
 
         // Update UI components
         this.performancePanel?.updateTheme(this.currentThemeConfig);
@@ -500,6 +567,7 @@ class PodmanCelebrationApp {
             // Cleanup UI components first
             this.performancePanel?.destroy();
             this.themeToggle?.destroy();
+            this.tilingBackground?.destroy();
 
             // Clear main container
             this.mainContainer.removeChildren();
