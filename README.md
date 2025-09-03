@@ -1,32 +1,22 @@
 # Podman Desktop – 3 Million Downloads Celebration
 
-A fast, modern Pixi.js-powered microsite celebrating Podman Desktop reaching 3
-million downloads. Podman Desktop is the best free and open source tool for
-developers to work with Containers and Kubernetes. This interactive experience
-is built with TypeScript, featuring WebGL/WebGPU rendering, theme switching,
+A fast, modern Pixi.js-powered microsite celebrating Podman Desktop reaching 3  
+million downloads. Podman Desktop is the best free and open source tool for developers to work with Containers and
+Kubernetes. This interactive experience is built with TypeScript, featuring WebGL/WebGPU rendering, theme switching,
 performance monitoring, and audio support.
 
 ## Features
 
-- **High-Performance Rendering**: Pixi.js 8.13.0 with WebGL/WebGPU support and
-  intelligent fallback
-- **Responsive Design**: Full-screen canvas that adapts to any screen size with
-  proper vertical/horizontal centering
-- **Retina/HiDPI Support**: Crystal-clear graphics on high-resolution displays
-  with automatic resolution detection
-- **Modern UI Components**: Rounded corners, smooth animations, and polished
-  visual design
-- **Theme System**: Light/dark/system theme detection with manual override and
-  live theme switching
-- **Audio Integration**: Smart sound loading with file existence checking and
-  user interaction compliance
-- **Performance Monitoring**: Real-time FPS counter, memory usage, and
-  comprehensive performance metrics
-- **TypeScript**: Fully typed codebase with strict mode compliance for better
-  development experience
+- **High-Performance Rendering**: Pixi.js 8.13.0 with WebGL/WebGPU support and intelligent fallback
+- **Responsive Design**: Full-screen canvas that adapts to any screen size with proper vertical/horizontal centering
+- **Retina/HiDPI Support**: Crystal-clear graphics on high-resolution displays with automatic resolution detection
+- **Modern UI Components**: Rounded corners, smooth animations, and polished visual design
+- **Theme System**: Light/dark/system theme detection with manual override and live theme switching
+- **Audio Integration**: Smart sound loading with file existence checking and user interaction compliance
+- **Performance Monitoring**: Real-time FPS counter, memory usage, and comprehensive performance metrics
+- **TypeScript**: Fully typed codebase with strict mode compliance for better development experience
 - **Modern Development**: Hot reload with Vite 7.x for lightning-fast iteration
-- **Accessibility**: WCAG compliant with screen reader support and keyboard
-  navigation
+- **Accessibility**: WCAG compliant with screen reader support and keyboard navigation
 - **SEO Optimized**: Meta tags, Open Graph support, and proper semantic HTML
 - **GDPR Compliant**: Smart cookie usage based on user location detection
 
@@ -76,8 +66,7 @@ git config --global commit.gpgsign true
 pnpm run dev
 ```
 
-5. Open your browser and navigate to `http://localhost:3000` (or the port shown
-   in terminal)
+5. Open your browser and navigate to `http://localhost:3000` (or the port shown in terminal)
 
 ## Development
 
@@ -94,13 +83,10 @@ pnpm run dev
 
 ### Code Formatting
 
-The project uses **Prettier** with a comprehensive configuration in
-`.prettierrc`:
+The project uses **Prettier** with a comprehensive configuration in `.prettierrc`:
 
-- **Base Settings**: Single quotes, 4-space indentation, 100-character line
-  width
-- **Import Organization**: Automatic import sorting with
-  `prettier-plugin-organize-imports`
+- **Base Settings**: Single quotes, 4-space indentation, 100-character line width
+- **Import Organization**: Automatic import sorting with `prettier-plugin-organize-imports`
 - **File-Specific Rules**:
   - Markdown: 80 characters, 2-space indentation
   - JSON/YAML: 2-space indentation
@@ -108,8 +94,7 @@ The project uses **Prettier** with a comprehensive configuration in
   - HTML: 2-space indentation, 120-character width
 - **Line Endings**: LF (Unix-style) for cross-platform compatibility
 
-Prettier runs automatically via git hooks and can be manually executed with
-`pnpm run format`.
+Prettier runs automatically via git hooks and can be manually executed with `pnpm run format`.
 
 ### Development Workflow
 
@@ -164,23 +149,18 @@ src/
 
 The microsite is highly configurable through `src/config/pixi.ts`:
 
-- **Rendering Settings**: WebGL/WebGPU auto-detection with fallback, resolution
-  scaling, antialiasing
-- **Performance Options**: FPS targets, monitoring toggles, power preference
-  optimization
-- **Theme Configuration**: Default theme, override options, automatic browser
-  theme detection
+- **Rendering Settings**: WebGL/WebGPU auto-detection with fallback, resolution scaling, antialiasing
+- **Performance Options**: FPS targets, monitoring toggles, power preference optimization
+- **Theme Configuration**: Default theme, override options, automatic browser theme detection
 - **Audio Settings**: Volume levels, smart loading, user interaction compliance
-- **Debug Options**: Development-specific features, performance logging, bounds
-  visualization
+- **Debug Options**: Development-specific features, performance logging, bounds visualization
 
 ### Adding Audio Assets
 
 Place audio files in `public/assets/sounds/`.
 
-**Note**: The audio system automatically checks for file existence and
-gracefully handles missing assets. Audio is initialized only after user
-interaction to comply with browser security policies.
+**Note**: The audio system automatically checks for file existence and gracefully handles missing assets. Audio is
+initialized only after user interaction to comply with browser security policies.
 
 ### Theme Customization
 
@@ -190,8 +170,7 @@ Themes are defined in `src/types/theme.ts`. The system supports:
 - **Dark Theme**: Easy on the eyes for low-light environments
 - **System Theme**: Automatically follows browser/OS preference
 
-Add custom themes by extending the `ThemeColors` interface and updating the
-theme manager.
+Add custom themes by extending the `ThemeColors` interface and updating the theme manager.
 
 ## Controls
 
@@ -203,15 +182,13 @@ theme manager.
 
 ### Theme Switching
 
-Use the polished theme toggle buttons in the top-right corner to customize your
-Podman Desktop celebration experience:
+Use the polished theme toggle buttons in the top-right corner to customize your Podman Desktop celebration experience:
 
 - Light theme - Clean, bright interface
 - Dark theme - Easy on the eyes for low-light environments
 - System theme - Automatically follows browser/OS preference
 
-The theme system features rounded UI elements, smooth transitions, and live
-updates across all interface components.
+The theme system features rounded UI elements, smooth transitions, and live updates across all interface components.
 
 ## Deployment
 
@@ -229,13 +206,11 @@ This project is optimized for Vercel deployment:
 pnpm run build
 ```
 
-The built files will be in the `dist/` directory, ready for deployment to any
-static hosting service.
+The built files will be in the `dist/` directory, ready for deployment to any static hosting service.
 
 ### Environment Variables
 
-No environment variables are required for basic functionality. All configuration
-is handled through the config files.
+No environment variables are required for basic functionality. All configuration is handled through the config files.
 
 ## 🔧 Performance Optimization
 
@@ -245,15 +220,13 @@ The microsite is optimized for speed and efficiency:
 - **Asset Optimization**: Smart audio loading with existence checks
 - **Lazy Loading**: Resources loaded on demand with graceful fallbacks
 - **Memory Management**: Proper cleanup, disposal, and error handling
-- **Power Efficiency**: Adaptive performance based on device capabilities and
-  battery status
+- **Power Efficiency**: Adaptive performance based on device capabilities and battery status
 - **WebGL/WebGPU**: Intelligent renderer selection with automatic fallback
 - **Resolution Scaling**: Automatic retina/HiDPI detection and optimization
 
 ### Performance Monitoring
 
-Press `F1` in development mode to view the polished performance panel with
-real-time metrics:
+Press `F1` in development mode to view the polished performance panel with real-time metrics:
 
 - **FPS Display**: Current and average FPS with color-coded status indicators
 - **Frame Timing**: Detailed breakdown of update, render, and total frame times
@@ -261,19 +234,15 @@ real-time metrics:
 - **Performance Alerts**: Automatic warnings for poor performance detection
 - **Dropped Frames**: Counter for performance optimization insights
 
-The performance panel features a modern rounded design that adapts to the
-current theme.
+The performance panel features a modern rounded design that adapts to the current theme.
 
 ## Browser Support
 
 - **Modern Browsers**: Chrome 90+, Firefox 88+, Safari 14+, Edge 90+
 - **WebGL Support**: Required for optimal performance with automatic fallback
-- **WebGPU Support**: Automatically detected and used when available for
-  enhanced performance
-- **Audio Support**: Web Audio API with user interaction compliance and graceful
-  fallbacks
-- **Mobile Browsers**: Full support for iOS Safari and Android Chrome with touch
-  optimization
+- **WebGPU Support**: Automatically detected and used when available for enhanced performance
+- **Audio Support**: Web Audio API with user interaction compliance and graceful fallbacks
+- **Mobile Browsers**: Full support for iOS Safari and Android Chrome with touch optimization
 
 ## Mobile Support
 
@@ -322,8 +291,7 @@ We welcome contributions! Please see our contributing guidelines:
 - **Documentation**: Add JSDoc comments for public APIs
 - **Testing**: Test on multiple browsers and devices
 - **Accessibility**: Ensure WCAG standards are met
-- **Git Workflow**: Use conventional commit messages (e.g., `feat:`, `fix:`,
-  `docs:`)
+- **Git Workflow**: Use conventional commit messages (e.g., `feat:`, `fix:`, `docs:`)
 
 ### First-time Setup for Contributors
 
@@ -356,19 +324,17 @@ MIT License - see the [LICENSE](LICENSE) file for details.
 
 ## About
 
-This microsite celebrates the incredible milestone of 3 million downloads for
-Podman Desktop – the best free and open source tool for developers to work with
-Containers and Kubernetes. Podman Desktop is published by Red Hat and provides
-an intuitive and user-friendly interface to effortlessly build, manage, and
-deploy containers and Kubernetes – all from your desktop.
+This microsite celebrates the incredible milestone of 3 million downloads for Podman Desktop – the best free and open
+source tool for developers to work with Containers and Kubernetes. Podman Desktop is published by Red Hat and provides
+an intuitive and user-friendly interface to effortlessly build, manage, and deploy containers and Kubernetes – all from
+your desktop.
 
-This celebration experience showcases modern web technologies while providing an
-engaging, accessible tribute to the Podman Desktop community.
+This celebration experience showcases modern web technologies while providing an engaging, accessible tribute to the
+Podman Desktop community.
 
-Built by [@vancura](https://github.com/vancura) for the Podman Desktop community
-and Red Hat.
+Built by [@vancura](https://github.com/vancura) for the Podman Desktop community and Red Hat.
 
 ---
 
-**Tech Stack**: Pixi.js 8.13.0, TypeScript 5.9.x, Vite 7.x, @pixi/sound 6.x,
-Husky + lint-staged, ESLint 9.x, Prettier 3.x
+**Tech Stack**: Pixi.js 8.13.0, TypeScript 5.9.x, Vite 7.x, @pixi/sound 6.x, Husky + lint-staged, ESLint 9.x, Prettier
+3.x
