@@ -1,6 +1,8 @@
-import { Application, Container, Text, TextStyle } from 'pixi.js';
+import { Application, Container } from 'pixi.js';
 
-import { Particles } from './components/Particles';
+import { CelebrationScene } from './components/CelebrationScene';
+import { EventManager } from './components/EventManager';
+import { LayoutManager } from './components/LayoutManager';
 import { PerformancePanel } from './components/PerformancePanel';
 import { ThemeToggle } from './components/ThemeToggle';
 import { TilingBackground } from './components/TilingBackground';
@@ -23,11 +25,12 @@ class PodmanCelebrationApp {
     private app: Application;
     private mainContainer: Container;
     private tilingBackground?: TilingBackground;
-    private particles?: Particles;
+    private celebrationScene?: CelebrationScene;
     private performancePanel?: PerformancePanel;
     private themeToggle?: ThemeToggle;
+    private eventManager?: EventManager;
+    private layoutManager?: LayoutManager;
     private currentThemeConfig: ThemeConfig;
-    private resizeObserver?: ResizeObserver;
     private animationFrameId?: number;
 
     constructor() {
@@ -43,10 +46,11 @@ class PodmanCelebrationApp {
             await this.initializePixi();
 
             this.setupThemeManagement();
+            this.setupLayoutManager();
 
             await this.initializeAudio();
             await this.initializeTilingBackground();
-            await this.createScene();
+            await this.initializeCelebrationScene();
 
             this.setupUI();
             this.setupEventHandlers();
@@ -115,10 +119,17 @@ class PodmanCelebrationApp {
     private setupThemeManagement(): void {
         themeManager.subscribe(themeConfig => {
             this.currentThemeConfig = themeConfig;
+
             this.updateTheme();
         });
 
         // logger.debug('Theme management setup complete');
+    }
+
+    private setupLayoutManager(): void {
+        this.layoutManager = new LayoutManager(this.app);
+
+        logger.debug('Layout manager setup complete');
     }
 
     private async initializeAudio(): Promise<void> {
@@ -126,6 +137,7 @@ class PodmanCelebrationApp {
             try {
                 // Don't preload sounds immediately - wait for user interaction.
                 soundManager.setMasterVolume(pixiConfig.audio.volume);
+
                 logger.info('Audio system configured');
             } catch (error) {
                 logger.warn('Audio configuration failed, continuing without sound', error);
@@ -187,64 +199,30 @@ class PodmanCelebrationApp {
         }
     }
 
-    private async createScene(): Promise<void> {
-        const titleStyle = new TextStyle({
-            fontFamily: 'system-ui, -apple-system, sans-serif',
-            fontSize: 48,
-            fontWeight: 'bold',
-            fill: this.currentThemeConfig.colors.primary,
-            align: 'center',
-            dropShadow: {
-                color: this.currentThemeConfig.colors.background,
-                alpha: 0.8,
-                blur: 4,
-                angle: Math.PI / 6,
-                distance: 6,
-            },
-        });
+    private async initializeCelebrationScene(): Promise<void> {
+        this.celebrationScene = new CelebrationScene(this.currentThemeConfig);
 
-        const title = new Text({
-            text: 'Podman Desktop\n3 Million Downloads!',
-            style: titleStyle,
-        });
+        await this.celebrationScene.initialize(this.app.screen.width, this.app.screen.height);
 
-        title.anchor.set(0.5);
-        title.position.set(this.app.screen.width / 2, this.app.screen.height / 2 - 50);
-        this.mainContainer.addChild(title);
+        this.mainContainer.addChild(this.celebrationScene);
 
-        const subtitleStyle = new TextStyle({
-            fontFamily: 'system-ui, -apple-system, sans-serif',
-            fontSize: 24,
-            fill: this.currentThemeConfig.colors.text,
-            align: 'center',
-        });
+        this.layoutManager?.updateComponent('celebrationScene', this.celebrationScene);
 
-        const subtitle = new Text({
-            text: 'Thank you to our amazing community!',
-            style: subtitleStyle,
-        });
-
-        subtitle.anchor.set(0.5);
-        subtitle.position.set(this.app.screen.width / 2, this.app.screen.height / 2 + 50);
-        this.mainContainer.addChild(subtitle);
-
-        this.particles = new Particles(this.currentThemeConfig);
-        this.particles.resize(this.app.screen.width, this.app.screen.height);
-        this.mainContainer.addChild(this.particles);
-
-        // logger.debug('Scene created');
+        logger.debug('Celebration scene initialized and registered');
     }
 
     private setupUI(): void {
         if (pixiConfig.performance.enablePerformancePanel) {
             // Show performance panel by default in development mode.
             const showByDefault = process.env.NODE_ENV === 'development';
+
             this.performancePanel = new PerformancePanel(this.currentThemeConfig, showByDefault);
             this.app.stage.addChild(this.performancePanel);
         }
 
         if (pixiConfig.theme.enableThemeOverride) {
             this.themeToggle = new ThemeToggle(this.currentThemeConfig);
+
             this.themeToggle.positionInCorner(
                 this.app.screen.width,
                 this.app.screen.height,
@@ -254,95 +232,41 @@ class PodmanCelebrationApp {
             this.app.stage.addChild(this.themeToggle);
         }
 
-        // logger.debug('UI components setup complete');
+        if (this.layoutManager) {
+            const components: Parameters<typeof this.layoutManager.setComponents>[0] = {};
+
+            if (this.tilingBackground) components.tilingBackground = this.tilingBackground;
+            if (this.celebrationScene) components.celebrationScene = this.celebrationScene;
+            if (this.performancePanel) components.performancePanel = this.performancePanel;
+            if (this.themeToggle) components.themeToggle = this.themeToggle;
+
+            this.layoutManager.setComponents(components);
+        }
+
+        logger.debug('UI components setup complete');
     }
 
     private setupEventHandlers(): void {
-        this.setupResizeHandling();
-        this.setupKeyboardHandlers();
-        this.setupPerformanceMonitoring();
+        const config: ConstructorParameters<typeof EventManager>[0] = {
+            onResize: (width: number, height: number): void => this.handleResize(width, height),
 
-        // logger.debug('Event handlers setup complete');
-    }
+            enableResize: pixiConfig.canvas.resizeToWindow,
+        };
 
-    private setupResizeHandling(): void {
-        if (pixiConfig.canvas.resizeToWindow) {
-            this.resizeObserver = new ResizeObserver(() => {
-                this.handleResize();
-            });
-
-            this.resizeObserver.observe(document.body);
-            this.handleResize();
+        if (this.performancePanel) {
+            config.performancePanel = this.performancePanel;
         }
+
+        this.eventManager = new EventManager(config);
+        this.eventManager.setup();
+
+        logger.debug('Event handlers setup complete');
     }
 
-    private handleResize(): void {
-        const width = window.innerWidth;
-        const height = window.innerHeight;
+    private handleResize(width: number, height: number): void {
+        this.layoutManager?.handleResize(width, height);
 
-        const clampedWidth = Math.max(
-            pixiConfig.canvas.minWidth,
-            Math.min(pixiConfig.canvas.maxWidth, width)
-        );
-        const clampedHeight = Math.max(
-            pixiConfig.canvas.minHeight,
-            Math.min(pixiConfig.canvas.maxHeight, height)
-        );
-
-        this.app.renderer.resize(clampedWidth, clampedHeight);
-
-        this.tilingBackground?.resize(clampedWidth, clampedHeight);
-        this.particles?.resize(clampedWidth, clampedHeight);
-        this.themeToggle?.positionInCorner(clampedWidth, clampedHeight, 'top-right');
-        this.updateSceneLayout();
-
-        // logger.debug('Application resized', { width: clampedWidth, height: clampedHeight });
-    }
-
-    private updateSceneLayout(): void {
-        const centerX = this.app.screen.width / 2;
-        const centerY = this.app.screen.height / 2;
-
-        this.mainContainer.children.forEach(child => {
-            if (child instanceof Text && child.anchor.x === 0.5) {
-                child.position.x = centerX;
-
-                const isTitle = child.text.includes('3 Million Downloads');
-                const isSubtitle = child.text.includes('Thank you to our amazing community');
-
-                if (isTitle) {
-                    child.position.y = centerY - 50;
-                } else if (isSubtitle) {
-                    child.position.y = centerY + 50;
-                }
-            }
-        });
-    }
-
-    private setupKeyboardHandlers(): void {
-        window.addEventListener('keydown', event => {
-            switch (event.code) {
-                case 'F1':
-                    event.preventDefault();
-                    this.performancePanel?.toggle();
-                    break;
-
-                case 'F2':
-                    event.preventDefault();
-                    soundManager.toggleMute();
-                    break;
-
-                case 'Escape':
-                    (document.activeElement as HTMLElement)?.blur();
-                    break;
-            }
-        });
-    }
-
-    private setupPerformanceMonitoring(): void {
-        if (pixiConfig.performance.enableFPSCounter) {
-            // logger.debug('Performance monitoring enabled');
-        }
+        logger.debug('Application resized via layout manager', { width, height });
     }
 
     private startGameLoop(): void {
@@ -350,7 +274,9 @@ class PodmanCelebrationApp {
             performanceMonitor.startFrame();
 
             performanceMonitor.startUpdate();
+
             this.update();
+
             performanceMonitor.endUpdate();
 
             performanceMonitor.startRender();
@@ -367,40 +293,18 @@ class PodmanCelebrationApp {
     }
 
     private update(): void {
-        this.particles?.updateAnimations();
+        this.celebrationScene?.updateAnimations();
     }
 
     private updateTheme(): void {
         this.app.renderer.background.color = this.currentThemeConfig.colors.background;
 
         this.tilingBackground?.updateTheme(this.currentThemeConfig);
-
-        this.particles?.updateTheme(this.currentThemeConfig);
+        this.celebrationScene?.updateTheme(this.currentThemeConfig);
         this.performancePanel?.updateTheme(this.currentThemeConfig);
         this.themeToggle?.updateTheme(this.currentThemeConfig);
-        this.mainContainer.children.forEach(child => {
-            if (child instanceof Text) {
-                const isTitle = child.text.includes('3 Million Downloads');
-                const isSubtitle = child.text.includes('Thank you to our amazing community');
 
-                if (child.style instanceof TextStyle) {
-                    if (isTitle) {
-                        child.style.fill = this.currentThemeConfig.colors.primary;
-                        child.style.dropShadow = {
-                            color: this.currentThemeConfig.colors.background,
-                            alpha: 0.8,
-                            blur: 4,
-                            angle: Math.PI / 6,
-                            distance: 6,
-                        };
-                    } else if (isSubtitle) {
-                        child.style.fill = this.currentThemeConfig.colors.text;
-                    }
-                }
-            }
-        });
-
-        // logger.debug('Theme updated', { theme: this.currentThemeConfig.theme });
+        logger.debug('Theme updated', { theme: this.currentThemeConfig.theme });
     }
 
     private hideLoadingIndicator(): void {
@@ -426,9 +330,9 @@ class PodmanCelebrationApp {
                 cancelAnimationFrame(this.animationFrameId);
             }
 
-            this.resizeObserver?.disconnect();
-
-            this.particles?.destroy();
+            this.eventManager?.destroy();
+            this.layoutManager?.destroy();
+            this.celebrationScene?.destroy();
             this.performancePanel?.destroy();
             this.themeToggle?.destroy();
             this.tilingBackground?.destroy();
