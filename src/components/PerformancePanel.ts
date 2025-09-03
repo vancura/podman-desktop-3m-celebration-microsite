@@ -1,9 +1,9 @@
 import { Container, Graphics, Text, TextStyle } from 'pixi.js';
 
-import { logger } from '@/utils/logger';
-import { performanceMonitor } from '@/utils/performance';
+import { logger } from '../utils/logger';
+import { performanceMonitor } from '../utils/performance';
 
-import type { ThemeConfig } from '@/types/theme';
+import type { ThemeConfig } from '../types/theme';
 
 export class PerformancePanel extends Container {
     private background!: Graphics;

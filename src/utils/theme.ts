@@ -1,8 +1,8 @@
-import { getThemeConfig } from '@/types/theme';
+import { getThemeConfig } from '../types/theme';
 
 import { logger } from './logger';
 
-import type { Theme, ThemeConfig } from '@/types/theme';
+import type { Theme, ThemeConfig } from '../types/theme';
 
 export class ThemeManager {
     private currentTheme: Theme = 'system';

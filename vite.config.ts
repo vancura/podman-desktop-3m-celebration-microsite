@@ -1,5 +1,3 @@
-import { resolve } from 'path';
-
 import { defineConfig } from 'vite';
 
 export default defineConfig({
@@ -12,7 +10,7 @@ export default defineConfig({
         minify: 'terser',
         rollupOptions: {
             input: {
-                main: resolve(__dirname, 'index.html'),
+                main: './index.html',
             },
             // Optimized chunks for better performance in Vite 7
             output: {
@@ -25,15 +23,7 @@ export default defineConfig({
             },
         },
     },
-    resolve: {
-        alias: {
-            '@': resolve(__dirname, 'src'),
-            '@/types': resolve(__dirname, 'src/types'),
-            '@/utils': resolve(__dirname, 'src/utils'),
-            '@/components': resolve(__dirname, 'src/components'),
-            '@/config': resolve(__dirname, 'src/config'),
-        },
-    },
+
     server: {
         host: true,
         port: 3000,

@@ -1,9 +1,9 @@
 import { Container, Graphics, Text, TextStyle } from 'pixi.js';
 
-import { logger } from '@/utils/logger';
-import { themeManager } from '@/utils/theme';
+import { logger } from '../utils/logger';
+import { themeManager } from '../utils/theme';
 
-import type { Theme, ThemeConfig } from '@/types/theme';
+import type { Theme, ThemeConfig } from '../types/theme';
 
 interface ThemeButton {
     container: Container;

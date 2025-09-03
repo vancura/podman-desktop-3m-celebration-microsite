@@ -1,14 +1,14 @@
 import { Application, Container, Graphics, Text, TextStyle } from 'pixi.js';
 
-import { PerformancePanel } from '@/components/PerformancePanel';
-import { ThemeToggle } from '@/components/ThemeToggle';
-import { getApplicationOptions, pixiConfig } from '@/config/pixi';
-import { logger } from '@/utils/logger';
-import { performanceMonitor } from '@/utils/performance';
-import { soundManager } from '@/utils/sound';
-import { themeManager } from '@/utils/theme';
+import { PerformancePanel } from './components/PerformancePanel';
+import { ThemeToggle } from './components/ThemeToggle';
+import { getApplicationOptions, pixiConfig } from './config/pixi';
+import { logger } from './utils/logger';
+import { performanceMonitor } from './utils/performance';
+import { soundManager } from './utils/sound';
+import { themeManager } from './utils/theme';
 
-import type { ThemeConfig } from '@/types/theme';
+import type { ThemeConfig } from './types/theme';
 
 interface ParticleVelocity {
     x: number;

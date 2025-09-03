@@ -1,8 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "pnpm run build",
+  "buildCommand": "npx vite build",
   "outputDirectory": "dist",
-  "installCommand": "pnpm install",
+  "installCommand": "npm install",
   "devCommand": "pnpm run dev",
   "framework": null,
   "headers": [
@@ -45,7 +45,25 @@
       ]
     },
     {
-      "source": "/(.*\\.(js|css|woff2|png|jpg|jpeg|gif|webp|svg|ico))",
+      "source": "/(.*).js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/(.*).css",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/(.*).{png,jpg,jpeg,gif,webp,svg,ico,woff2}",
       "headers": [
         {
           "key": "Cache-Control",
@@ -60,10 +78,5 @@
       "destination": "/",
       "permanent": false
     }
-  ],
-  "functions": {
-    "app/api/**/*.ts": {
-      "maxDuration": 30
-    }
-  }
+  ]
 }
