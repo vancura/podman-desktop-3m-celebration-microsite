@@ -44,9 +44,10 @@ export class TilingBackground extends Container {
 
         try {
             this.texture = await Assets.load(this.assetPath);
-            const loadEndTime = performance.now();
 
             /*
+            const loadEndTime = performance.now();
+
             logger.debug('Texture asset loaded', {
                 loadTime: loadEndTime - initStartTime,
                 assetPath: this.assetPath,
