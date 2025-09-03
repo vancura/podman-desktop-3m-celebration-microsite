@@ -72,12 +72,11 @@ class Logger {
 
         this.logs.push(entry);
 
-        // Keep log history manageable
+        // Keep log history manageable.
         if (this.logs.length > this.maxLogs) {
             this.logs.shift();
         }
 
-        // Console output with colors
         this.consoleOutput(entry);
     }
 
@@ -89,18 +88,26 @@ class Logger {
         switch (entry.level) {
             case LogLevel.DEBUG:
                 console.debug(`%c${prefix} ${entry.message}`, 'color: #666', entry.data);
+
                 break;
+
             case LogLevel.INFO:
                 console.info(`%c${prefix} ${entry.message}`, 'color: #0066cc', entry.data);
+
                 break;
+
             case LogLevel.WARN:
                 console.warn(`%c${prefix} ${entry.message}`, 'color: #ff9900', entry.data);
+
                 break;
+
             case LogLevel.ERROR:
                 console.error(`%c${prefix} ${entry.message}`, 'color: #cc0000', entry.data);
+
                 if (entry.stack) {
                     console.error(entry.stack);
                 }
+
                 break;
         }
     }
@@ -132,7 +139,9 @@ class Logger {
                         jsHeapSizeLimit: number;
                     };
                 };
+
                 const memory = perfWithMemory.memory;
+
                 if (memory) {
                     this.performanceMetrics.memoryUsage = memory.usedJSHeapSize;
                 }

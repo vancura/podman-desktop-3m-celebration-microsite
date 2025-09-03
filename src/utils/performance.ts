@@ -48,7 +48,9 @@ export class PerformanceMonitor {
                     jsHeapSizeLimit: number;
                 };
             };
+
             const memory = perfWithMemory.memory;
+
             if (memory) {
                 this.stats.memoryUsage = {
                     used: memory.usedJSHeapSize,
@@ -115,17 +117,17 @@ export class PerformanceMonitor {
     private updateFPS(deltaTime: number): void {
         this.stats.fps = 1000 / deltaTime;
 
-        // Track frame history for average calculation
+        // Track frame history for average calculation.
         this.frameHistory.push(this.stats.fps);
         if (this.frameHistory.length > this.historySize) {
             this.frameHistory.shift();
         }
 
-        // Calculate average FPS
+        // Calculate average FPS.
         const sum = this.frameHistory.reduce((a, b) => a + b, 0);
         this.stats.averageFPS = sum / this.frameHistory.length;
 
-        // Count dropped frames (assuming 60fps target)
+        // Count dropped frames (assuming 60fps target).
         if (this.stats.fps < 55) {
             this.stats.droppedFrames++;
         }
@@ -140,7 +142,9 @@ export class PerformanceMonitor {
                     jsHeapSizeLimit: number;
                 };
             };
+
             const memory = perfWithMemory.memory;
+
             if (memory && this.stats.memoryUsage) {
                 this.stats.memoryUsage.used = memory.usedJSHeapSize;
                 this.stats.memoryUsage.total = memory.totalJSHeapSize;
@@ -152,8 +156,8 @@ export class PerformanceMonitor {
     private logPerformanceStats(): void {
         logger.logPerformanceMetrics();
 
-        // Update logger with current stats
         const memoryUsage = this.stats.memoryUsage?.used;
+
         logger.updatePerformanceMetrics({
             fps: this.stats.averageFPS,
             renderTime: this.stats.renderTime,
@@ -162,7 +166,6 @@ export class PerformanceMonitor {
             ...(memoryUsage !== undefined && { memoryUsage }),
         });
 
-        // Log warning if performance is poor
         if (this.stats.averageFPS < 30) {
             logger.warn('Poor performance detected', {
                 averageFPS: this.stats.averageFPS,

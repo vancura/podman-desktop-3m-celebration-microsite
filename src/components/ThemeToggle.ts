@@ -25,10 +25,10 @@ export class ThemeToggle extends Container {
         super();
 
         this.themeConfig = themeConfig;
+
         this.createUI();
         this.updateSelection();
 
-        // Position in top-right corner
         this.position.set(10, 10);
         this.alpha = 0.9;
 
@@ -39,7 +39,6 @@ export class ThemeToggle extends Container {
         const totalWidth = this.buttonWidth * 3 + this.spacing * 2;
         const totalHeight = this.buttonHeight;
 
-        // Create background panel with rounded corners
         this.background = new Graphics();
         this.background
             .roundRect(-5, -5, totalWidth + 10, totalHeight + 10, 8)
@@ -47,7 +46,6 @@ export class ThemeToggle extends Container {
             .stroke({ width: 2, color: this.themeConfig.colors.primary, alpha: 0.5 });
         this.addChild(this.background);
 
-        // Create theme buttons
         const themeConfigs: Array<{ theme: Theme; label: string }> = [
             { theme: 'light', label: '☀️' },
             { theme: 'dark', label: '🌙' },
@@ -69,15 +67,15 @@ export class ThemeToggle extends Container {
         container.eventMode = 'static';
         container.cursor = 'pointer';
 
-        // Button background with rounded corners
         const background = new Graphics();
+
         background
             .roundRect(0, 0, this.buttonWidth, this.buttonHeight, 6)
             .fill(this.themeConfig.colors.background)
             .stroke({ width: 1, color: this.themeConfig.colors.primary, alpha: 0.5 });
+
         container.addChild(background);
 
-        // Button text
         const textStyle = new TextStyle({
             fontFamily: 'system-ui, -apple-system, sans-serif',
             fontSize: 16,
@@ -90,17 +88,14 @@ export class ThemeToggle extends Container {
             style: textStyle,
         });
 
-        // Center text in button
         text.anchor.set(0.5);
         text.position.set(this.buttonWidth / 2, this.buttonHeight / 2);
         container.addChild(text);
 
-        // Event handlers
         container.on('pointerdown', () => this.onButtonClick(theme));
         container.on('pointerover', () => this.onButtonHover(background, true));
         container.on('pointerout', () => this.onButtonHover(background, false));
 
-        // Accessibility
         container.accessibleTitle = `Switch to ${theme} theme`;
         container.accessibleHint = `Activate to change theme to ${theme} mode`;
 
@@ -115,7 +110,9 @@ export class ThemeToggle extends Container {
 
     private onButtonClick(theme: Theme): void {
         logger.info('Theme button clicked', { theme });
+
         themeManager.setTheme(theme);
+
         this.updateSelection();
     }
 
@@ -139,7 +136,6 @@ export class ThemeToggle extends Container {
         this.buttons.forEach(button => {
             button.isSelected = button.theme === currentTheme;
 
-            // Update visual state
             button.background.clear();
 
             if (button.isSelected) {
@@ -159,23 +155,22 @@ export class ThemeToggle extends Container {
     updateTheme(themeConfig: ThemeConfig): void {
         this.themeConfig = themeConfig;
 
-        // Update main background
         this.background.clear();
+
         const totalWidth = this.buttonWidth * 3 + this.spacing * 2 + 10;
         const totalHeight = this.buttonHeight + 10;
+
         this.background
             .roundRect(-5, -5, totalWidth, totalHeight, 8)
             .fill({ color: this.themeConfig.colors.surface, alpha: 0.9 })
             .stroke({ width: 2, color: this.themeConfig.colors.primary, alpha: 0.5 });
 
-        // Update button styles
         this.buttons.forEach(button => {
             if (button.text.style instanceof TextStyle) {
                 button.text.style.fill = this.themeConfig.colors.text;
             }
         });
 
-        // Update selection state
         this.updateSelection();
     }
 
@@ -183,7 +178,6 @@ export class ThemeToggle extends Container {
         this.position.set(x, y);
     }
 
-    // Position in corner based on canvas size
     positionInCorner(
         canvasWidth: number,
         canvasHeight: number,
@@ -197,12 +191,15 @@ export class ThemeToggle extends Container {
             case 'top-left':
                 this.position.set(margin, margin);
                 break;
+
             case 'top-right':
                 this.position.set(canvasWidth - totalWidth - margin, margin);
                 break;
+
             case 'bottom-left':
                 this.position.set(margin, canvasHeight - totalHeight - margin);
                 break;
+
             case 'bottom-right':
                 this.position.set(
                     canvasWidth - totalWidth - margin,

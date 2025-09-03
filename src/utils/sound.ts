@@ -23,7 +23,7 @@ export class SoundManager {
     private initialized = false;
 
     constructor() {
-        // Don't initialize audio immediately - wait for user interaction
+        // Don't initialize audio immediately - wait for user interaction.
         this.setupUserInteractionHandler();
     }
 
@@ -31,19 +31,20 @@ export class SoundManager {
         const initializeOnInteraction = async (): Promise<void> => {
             if (!this.initialized) {
                 try {
-                    // sound.init() is not a Promise in @pixi/sound, but handle it safely
+                    // sound.init() is not a Promise in @pixi/sound, but handle it safely.
                     sound.init();
+
                     this.initialized = true;
+
                     logger.info('SoundManager initialized after user interaction');
 
-                    // Event listeners will auto-remove due to { once: true } option
+                    // Event listeners will auto-remove due to { once: true } option.
                 } catch (error) {
                     logger.warn('Failed to initialize sound system', error);
                 }
             }
         };
 
-        // Listen for any user interaction to initialize audio
         document.addEventListener(
             'click',
             () => {
@@ -51,6 +52,7 @@ export class SoundManager {
             },
             { once: true }
         );
+
         document.addEventListener(
             'keydown',
             () => {
@@ -58,6 +60,7 @@ export class SoundManager {
             },
             { once: true }
         );
+
         document.addEventListener(
             'touchstart',
             () => {
@@ -102,7 +105,8 @@ export class SoundManager {
             });
 
             this.sounds.set(name, loadedSound);
-            logger.debug(`Sound loaded: ${name}`, { url, config: soundConfig });
+
+            // logger.debug(`Sound loaded: ${name}`, { url, config: soundConfig });
         } catch (error) {
             logger.error(`Failed to load sound: ${name}`, { error, url });
         }
@@ -115,6 +119,7 @@ export class SoundManager {
 
         try {
             await Promise.all(loadPromises);
+
             logger.info(`Loaded ${assets.length} sounds`);
         } catch (error) {
             logger.error('Failed to load some sounds', error);
@@ -127,6 +132,7 @@ export class SoundManager {
         }
 
         const soundInstance = this.sounds.get(name);
+
         if (!soundInstance) {
             logger.warn(`Sound not found: ${name}`);
             return;
@@ -138,15 +144,17 @@ export class SoundManager {
                 loop: options.loop ?? false,
             };
 
-            // Play sound (result might be Promise<IMediaInstance> or IMediaInstance)
+            // Play sound (result might be Promise<IMediaInstance> or IMediaInstance).
             const playResult = soundInstance.play(playOptions);
-            // Check if it's a Promise by looking for 'then' method
+
+            // Check if it's a Promise by looking for 'then' method.
             if (playResult && typeof playResult === 'object' && 'then' in playResult) {
                 void (playResult as Promise<unknown>).catch((error: Error) => {
                     logger.error(`Failed to play sound: ${name}`, error);
                 });
             }
-            logger.debug(`Playing sound: ${name}`, playOptions);
+
+            // logger.debug(`Playing sound: ${name}`, playOptions);
         } catch (error) {
             logger.error(`Failed to play sound: ${name}`, error);
         }
@@ -154,36 +162,45 @@ export class SoundManager {
 
     stop(name: string): void {
         const soundInstance = this.sounds.get(name);
+
         if (soundInstance) {
             soundInstance.stop();
-            logger.debug(`Stopped sound: ${name}`);
+
+            // logger.debug(`Stopped sound: ${name}`);
         }
     }
 
     stopAll(): void {
         sound.stopAll();
-        logger.debug('Stopped all sounds');
+
+        // logger.debug('Stopped all sounds');
     }
 
     pause(name: string): void {
         const soundInstance = this.sounds.get(name);
+
         if (soundInstance) {
             soundInstance.pause();
-            logger.debug(`Paused sound: ${name}`);
+
+            // logger.debug(`Paused sound: ${name}`);
         }
     }
 
     resume(name: string): void {
         const soundInstance = this.sounds.get(name);
+
         if (soundInstance) {
             soundInstance.resume();
-            logger.debug(`Resumed sound: ${name}`);
+
+            // logger.debug(`Resumed sound: ${name}`);
         }
     }
 
     setMasterVolume(volume: number): void {
         this.masterVolume = Math.max(0, Math.min(1, volume));
+
         sound.volumeAll = this.masterVolume;
+
         logger.info(`Master volume set to: ${this.masterVolume}`);
     }
 
@@ -193,13 +210,17 @@ export class SoundManager {
 
     mute(): void {
         this.muted = true;
+
         sound.muteAll();
+
         logger.info('Audio muted');
     }
 
     unmute(): void {
         this.muted = false;
+
         sound.unmuteAll();
+
         logger.info('Audio unmuted');
     }
 
@@ -223,9 +244,12 @@ export class SoundManager {
         const soundInstance = this.sounds.get(name);
         if (soundInstance) {
             soundInstance.destroy();
+
             this.sounds.delete(name);
+
             sound.remove(name);
-            logger.debug(`Unloaded sound: ${name}`);
+
+            // logger.debug(`Unloaded sound: ${name}`);
         }
     }
 
@@ -233,6 +257,7 @@ export class SoundManager {
         this.sounds.forEach((_, name) => {
             this.unload(name);
         });
+
         logger.info('Unloaded all sounds');
     }
 
@@ -240,6 +265,7 @@ export class SoundManager {
     private async checkSoundExists(url: string): Promise<boolean> {
         try {
             const response = await fetch(url, { method: 'HEAD' });
+
             return response.ok;
         } catch {
             return false;
@@ -248,9 +274,10 @@ export class SoundManager {
 
     // Preload common sounds for the celebration microsite
     async preloadCelebrationSounds(): Promise<void> {
-        // Only attempt to load if initialized
+        // Only attempt to load if initialized.
         if (!this.initialized) {
             logger.info('Audio not initialized yet, sounds will be loaded after user interaction');
+
             return;
         }
 
@@ -282,10 +309,11 @@ export class SoundManager {
             },
         ];
 
-        // Filter out sounds that don't exist
+        // Filter out sounds that don't exist.
         const existingSounds: SoundAsset[] = [];
         for (const soundAsset of celebrationSounds) {
             const exists = await this.checkSoundExists(soundAsset.url);
+
             if (exists) {
                 existingSounds.push(soundAsset);
             } else {
@@ -309,5 +337,4 @@ export class SoundManager {
     }
 }
 
-// Global sound manager instance
 export const soundManager = new SoundManager();

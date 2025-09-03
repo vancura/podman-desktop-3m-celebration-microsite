@@ -1,5 +1,4 @@
 import { getThemeConfig } from '../types/theme';
-
 import { logger } from './logger';
 
 import type { Theme, ThemeConfig } from '../types/theme';
@@ -16,17 +15,19 @@ export class ThemeManager {
         this.themeConfig = getThemeConfig(this.currentTheme);
 
         this.initializeThemeDetection();
+
         logger.info('ThemeManager initialized', { theme: this.currentTheme });
     }
 
     private loadStoredTheme(): Theme {
         // Only use localStorage if GDPR allows (no cookie banner needed)
-        // For EU users, we'll detect based on user agent and skip storage
+        // For EU users, we'll detect based on user agent and skip storage.
         const isEUUser = this.isEUUser();
 
         if (!isEUUser) {
             try {
                 const stored = localStorage.getItem('podman-theme-preference');
+
                 if (stored && ['light', 'dark', 'system'].includes(stored)) {
                     return stored as Theme;
                 }
@@ -39,7 +40,7 @@ export class ThemeManager {
     }
 
     private isEUUser(): boolean {
-        // Simple EU detection - in production, you'd want more sophisticated detection
+        // Simple EU detection - in production, you'd want more sophisticated detection.
         const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
         const euTimezones = ['Europe/', 'Atlantic/Azores', 'Atlantic/Madeira', 'Atlantic/Canary'];
 
@@ -57,19 +58,18 @@ export class ThemeManager {
     }
 
     private initializeThemeDetection(): void {
-        // Listen for system theme changes
         this.mediaQuery.addEventListener('change', () => {
             if (this.currentTheme === 'system') {
                 this.updateThemeConfig();
             }
         });
 
-        // Listen for manual theme changes from other tabs
         window.addEventListener('storage', event => {
             if (event.key === 'podman-theme-preference' && event.newValue) {
                 const newTheme = event.newValue as Theme;
+
                 if (['light', 'dark', 'system'].includes(newTheme)) {
-                    this.setTheme(newTheme, false); // Don't store again
+                    this.setTheme(newTheme, false); // don't store again
                 }
             }
         });
@@ -78,7 +78,8 @@ export class ThemeManager {
     private updateThemeConfig(): void {
         this.themeConfig = getThemeConfig(this.currentTheme);
         this.notifyListeners();
-        logger.debug('Theme config updated', this.themeConfig);
+
+        // logger.debug('Theme config updated', this.themeConfig);
     }
 
     private notifyListeners(): void {
@@ -116,16 +117,15 @@ export class ThemeManager {
         if (this.currentTheme === 'system') {
             return this.mediaQuery.matches ? 'dark' : 'light';
         }
+
         return this.currentTheme;
     }
 
     subscribe(listener: (config: ThemeConfig) => void): () => void {
         this.listeners.add(listener);
 
-        // Immediately call with current config
         listener(this.themeConfig);
 
-        // Return unsubscribe function
         return () => {
             this.listeners.delete(listener);
         };
@@ -134,9 +134,9 @@ export class ThemeManager {
     destroy(): void {
         this.listeners.clear();
         this.mediaQuery.removeEventListener('change', () => {});
+
         window.removeEventListener('storage', () => {});
     }
 }
 
-// Global theme manager instance
 export const themeManager = new ThemeManager();

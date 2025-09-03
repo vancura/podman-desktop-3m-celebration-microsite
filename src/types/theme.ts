@@ -51,6 +51,7 @@ export const darkTheme: ThemeColors = {
 export const getThemeColors = (theme: Theme): ThemeColors => {
     if (theme === 'system') {
         const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+
         return prefersDark ? darkTheme : lightTheme;
     }
 

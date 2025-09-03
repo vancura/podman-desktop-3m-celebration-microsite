@@ -1,6 +1,5 @@
 import { Container, Graphics, Text, TextStyle } from 'pixi.js';
 
-import { logger } from '../utils/logger';
 import { performanceMonitor } from '../utils/performance';
 
 import type { ThemeConfig } from '../types/theme';
@@ -25,7 +24,7 @@ export class PerformancePanel extends Container {
         // Start updating stats
         this.startUpdating();
 
-        logger.debug('PerformancePanel created');
+        // logger.debug('PerformancePanel created');
     }
 
     private createUI(): void {
@@ -37,7 +36,6 @@ export class PerformancePanel extends Container {
             .stroke({ width: 2, color: this.themeConfig.colors.primary, alpha: 0.5 });
         this.addChild(this.background);
 
-        // Text styles
         const headerStyle = new TextStyle({
             fontFamily: 'monospace',
             fontSize: 14,
@@ -52,31 +50,30 @@ export class PerformancePanel extends Container {
             lineHeight: 16,
         });
 
-        // FPS display (larger, prominent)
         this.fpsText = new Text({
             text: 'FPS: 60',
             style: headerStyle,
         });
+
         this.fpsText.position.set(10, 10);
         this.addChild(this.fpsText);
 
-        // Detailed stats
         this.statsText = new Text({
             text: 'Frame: 16.67ms\nUpdate: 0.00ms\nRender: 0.00ms',
             style: statsStyle,
         });
+
         this.statsText.position.set(10, 35);
         this.addChild(this.statsText);
 
-        // Memory usage
         this.memoryText = new Text({
             text: 'Memory: N/A',
             style: statsStyle,
         });
+
         this.memoryText.position.set(10, 90);
         this.addChild(this.memoryText);
 
-        // Initially hidden
         this.visible = false;
     }
 
@@ -91,8 +88,6 @@ export class PerformancePanel extends Container {
         if (!this.visible) return;
 
         const stats = performanceMonitor.getStats();
-
-        // Update FPS with color coding
         const fps = Math.round(stats.averageFPS);
         let fpsColor = this.themeConfig.colors.success;
 
@@ -105,7 +100,6 @@ export class PerformancePanel extends Container {
         this.fpsText.text = `FPS: ${fps} (${Math.round(stats.fps)})`;
         this.fpsText.style.fill = fpsColor;
 
-        // Update detailed stats
         this.statsText.text = [
             `Frame: ${stats.frameTime.toFixed(2)}ms`,
             `Update: ${stats.updateTime.toFixed(2)}ms`,
@@ -113,10 +107,10 @@ export class PerformancePanel extends Container {
             `Dropped: ${stats.droppedFrames}`,
         ].join('\n');
 
-        // Update memory usage
         if (stats.memoryUsage) {
             const usedMB = (stats.memoryUsage.used / 1024 / 1024).toFixed(1);
             const totalMB = (stats.memoryUsage.total / 1024 / 1024).toFixed(1);
+
             this.memoryText.text = `Memory: ${usedMB}MB / ${totalMB}MB`;
         } else {
             this.memoryText.text = 'Memory: N/A';
@@ -126,14 +120,12 @@ export class PerformancePanel extends Container {
     updateTheme(themeConfig: ThemeConfig): void {
         this.themeConfig = themeConfig;
 
-        // Update background with rounded corners
         this.background.clear();
         this.background
             .roundRect(0, 0, 300, 120, 8)
             .fill({ color: this.themeConfig.colors.surface, alpha: 0.9 })
             .stroke({ width: 2, color: this.themeConfig.colors.primary, alpha: 0.5 });
 
-        // Update text colors
         if (this.fpsText.style instanceof TextStyle) {
             this.fpsText.style.fill = this.themeConfig.colors.primary;
         }
@@ -153,9 +145,9 @@ export class PerformancePanel extends Container {
 
         if (this.isVisible) {
             this.updateStats();
-            logger.debug('Performance panel shown');
+            // logger.debug('Performance panel shown');
         } else {
-            logger.debug('Performance panel hidden');
+            // logger.debug('Performance panel hidden');
         }
     }
 
@@ -174,10 +166,12 @@ export class PerformancePanel extends Container {
     destroy(): void {
         if (this.updateInterval) {
             clearInterval(this.updateInterval);
+
             this.updateInterval = null;
         }
 
         super.destroy();
-        logger.debug('PerformancePanel destroyed');
+
+        // logger.debug('PerformancePanel destroyed');
     }
 }

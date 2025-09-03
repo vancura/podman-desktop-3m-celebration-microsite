@@ -2,6 +2,7 @@ import type { ApplicationOptions } from 'pixi.js';
 
 export interface PixiConfig {
     application: Partial<ApplicationOptions>;
+
     canvas: {
         resizeToWindow: boolean;
         maintainAspectRatio: boolean;
@@ -10,6 +11,7 @@ export interface PixiConfig {
         maxWidth: number;
         maxHeight: number;
     };
+
     rendering: {
         antialias: boolean;
         transparent: boolean;
@@ -17,26 +19,31 @@ export interface PixiConfig {
         autoDensity: boolean;
         powerPreference: 'high-performance' | 'low-power';
     };
+
     performance: {
         targetFPS: number;
         enableFPSCounter: boolean;
         enablePerformancePanel: boolean;
     };
+
     textures: {
         scaleMode: 'linear' | 'nearest';
         wrapMode: 'clamp-to-edge' | 'repeat' | 'mirrored-repeat';
         mipmap: boolean;
     };
+
     theme: {
         enableThemeDetection: boolean;
         enableThemeOverride: boolean;
         defaultTheme: 'light' | 'dark' | 'system';
     };
+
     audio: {
         enabled: boolean;
         volume: number;
         enableSpatialAudio: boolean;
     };
+
     debug: {
         enabled: boolean;
         showBounds: boolean;
@@ -45,10 +52,10 @@ export interface PixiConfig {
 }
 
 const getOptimalResolution = (): number => {
-    // Detect retina/HiDPI displays
+    // Detect retina/HiDPI displays.
     const devicePixelRatio = window.devicePixelRatio || 1;
 
-    // Cap resolution for performance while maintaining sharpness
+    // Cap resolution for performance while maintaining sharpness.
     if (devicePixelRatio >= 2) {
         return Math.min(devicePixelRatio, 2);
     }
@@ -57,7 +64,7 @@ const getOptimalResolution = (): number => {
 };
 
 const getPreferredPowerProfile = (): 'high-performance' | 'low-power' => {
-    // Check if device is mobile
+    // Check if device is mobile.
     const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
         navigator.userAgent
     );
@@ -129,6 +136,7 @@ const detectWebGPUSupport = (): boolean => {
             requestAdapter?: (options?: unknown) => Promise<unknown>;
         };
     };
+
     return !!nav.gpu?.requestAdapter;
 };
 
@@ -142,7 +150,7 @@ export const getApplicationOptions = (): Partial<ApplicationOptions> => {
         roundPixels: true,
     };
 
-    // Prefer WebGPU when available, fall back to WebGL
+    // Prefer WebGPU when available, fall back to WebGL.
     const hasWebGPU = detectWebGPUSupport();
 
     return {
