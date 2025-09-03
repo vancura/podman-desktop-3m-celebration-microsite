@@ -22,8 +22,9 @@ interface WindowWithDebug extends Window {
 }
 
 class PodmanCelebrationApp {
-    private app: Application;
-    private mainContainer: Container;
+    private readonly app: Application;
+    private readonly mainContainer: Container;
+
     private tilingBackground?: TilingBackground;
     private celebrationScene?: CelebrationScene;
     private performancePanel?: PerformancePanel;

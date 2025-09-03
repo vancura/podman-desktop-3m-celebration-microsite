@@ -15,10 +15,11 @@ interface EventManagerConfig {
 }
 
 export class EventManager {
+    private readonly enableResize: boolean;
+
     private resizeObserver: ResizeObserver | undefined;
     private performancePanel: PerformancePanel | undefined;
     private onResize: ResizeHandler | undefined;
-    private readonly enableResize: boolean;
     private isSetup = false;
 
     constructor(config: EventManagerConfig = {}) {

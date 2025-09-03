@@ -25,6 +25,7 @@ class Logger {
     private level: LogLevel = LogLevel.INFO;
     private logs: LogEntry[] = [];
     private maxLogs = 1000;
+
     private performanceMetrics: PerformanceMetrics = {
         fps: 0,
         renderTime: 0,
