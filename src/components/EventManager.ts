@@ -18,7 +18,7 @@ export class EventManager {
     private resizeObserver: ResizeObserver | undefined;
     private performancePanel: PerformancePanel | undefined;
     private onResize: ResizeHandler | undefined;
-    private enableResize: boolean;
+    private readonly enableResize: boolean;
     private isSetup = false;
 
     constructor(config: EventManagerConfig = {}) {
@@ -29,54 +29,29 @@ export class EventManager {
 
         logger.debug('EventManager constructor', {
             enableResize: this.enableResize,
-            hasPerformancePanel: !!this.performancePanel,
-            hasResizeHandler: !!this.onResize,
+            hasPerformancePanel: Boolean(this.performancePanel),
+            hasResizeHandler: Boolean(this.onResize),
         });
     }
 
     setup(): void {
         if (this.isSetup) {
             logger.warn('EventManager already set up, skipping');
-            return;
-        }
-
-        try {
-            this.setupKeyboardHandlers();
-            this.setupResizeHandling();
-            this.setupPerformanceMonitoring();
-
-            this.isSetup = true;
-
-            logger.info('Event manager setup complete');
-        } catch (error) {
-            logger.error('Failed to setup event manager', error);
-            throw error;
-        }
-    }
-
-    updateConfig(config: Partial<EventManagerConfig>): void {
-        if (config.performancePanel !== undefined) {
-            this.performancePanel = config.performancePanel;
-        }
-
-        if (config.onResize !== undefined) {
-            this.onResize = config.onResize;
-        }
-
-        if (config.enableResize !== undefined) {
-            this.enableResize = config.enableResize;
-
-            if (this.isSetup) {
-                this.teardownResizeHandling();
+        } else {
+            try {
+                this.setupKeyboardHandlers();
                 this.setupResizeHandling();
+                this.setupPerformanceMonitoring();
+
+                this.isSetup = true;
+
+                logger.info('Event manager setup complete');
+            } catch (error) {
+                logger.error('Failed to setup event manager', error);
+
+                throw error;
             }
         }
-
-        logger.debug('EventManager config updated', {
-            hasPerformancePanel: !!this.performancePanel,
-            hasResizeHandler: !!this.onResize,
-            enableResize: this.enableResize,
-        });
     }
 
     private setupKeyboardHandlers(): void {
@@ -109,20 +84,18 @@ export class EventManager {
     }
 
     private setupResizeHandling(): void {
-        if (!this.enableResize || !this.onResize) {
-            logger.debug('Resize handling disabled or no handler provided');
-            return;
-        }
+        if (this.enableResize && this.onResize) {
+            this.resizeObserver = new ResizeObserver(() => {
+                this.handleResize();
+            });
 
-        this.resizeObserver = new ResizeObserver(() => {
+            this.resizeObserver.observe(document.body);
             this.handleResize();
-        });
 
-        this.resizeObserver.observe(document.body);
-
-        this.handleResize();
-
-        logger.debug('Resize handling setup complete');
+            logger.debug('Resize handling setup complete');
+        } else {
+            logger.debug('Resize handling disabled or no handler provided');
+        }
     }
 
     private teardownResizeHandling(): void {
@@ -135,39 +108,33 @@ export class EventManager {
     }
 
     private handleResize(): void {
-        if (!this.onResize) {
-            return;
+        if (this.onResize) {
+            const width = window.innerWidth;
+            const height = window.innerHeight;
+
+            const clampedWidth = Math.max(
+                pixiConfig.canvas.minWidth,
+                Math.min(pixiConfig.canvas.maxWidth, width)
+            );
+
+            const clampedHeight = Math.max(
+                pixiConfig.canvas.minHeight,
+                Math.min(pixiConfig.canvas.maxHeight, height)
+            );
+
+            this.onResize(clampedWidth, clampedHeight);
+
+            logger.debug('Resize handled', {
+                original: { width, height },
+                clamped: { width: clampedWidth, height: clampedHeight },
+            });
         }
-
-        const width = window.innerWidth;
-        const height = window.innerHeight;
-
-        const clampedWidth = Math.max(
-            pixiConfig.canvas.minWidth,
-            Math.min(pixiConfig.canvas.maxWidth, width)
-        );
-
-        const clampedHeight = Math.max(
-            pixiConfig.canvas.minHeight,
-            Math.min(pixiConfig.canvas.maxHeight, height)
-        );
-
-        this.onResize(clampedWidth, clampedHeight);
-
-        logger.debug('Resize handled', {
-            original: { width, height },
-            clamped: { width: clampedWidth, height: clampedHeight },
-        });
     }
 
     private setupPerformanceMonitoring(): void {
         if (pixiConfig.performance.enableFPSCounter) {
             logger.debug('Performance monitoring enabled');
         }
-    }
-
-    triggerResize(): void {
-        this.handleResize();
     }
 
     destroy(): void {

@@ -47,6 +47,7 @@ export class Particles extends Container {
             );
 
             const particleWithVelocity = particle as ParticleGraphics;
+
             particleWithVelocity.velocity = {
                 x: (Math.random() - 0.5) * 2,
                 y: Math.random() * 2 + 1,
@@ -65,8 +66,14 @@ export class Particles extends Container {
                 particle.position.x += velocity.x;
                 particle.position.y += velocity.y;
 
-                if (particle.position.x < 0) particle.position.x = this.screenWidth;
-                if (particle.position.x > this.screenWidth) particle.position.x = 0;
+                if (particle.position.x < 0) {
+                    particle.position.x = this.screenWidth;
+                }
+
+                if (particle.position.x > this.screenWidth) {
+                    particle.position.x = 0;
+                }
+
                 if (particle.position.y > this.screenHeight) {
                     particle.position.y = -10;
                     particle.position.x = Math.random() * this.screenWidth;
@@ -101,7 +108,9 @@ export class Particles extends Container {
                     this.themeConfig.colors.success,
                     this.themeConfig.colors.warning,
                 ];
+
                 const color = colors[Math.floor(Math.random() * colors.length)];
+
                 particle.clear();
                 particle.rect(0, 0, 8, 8).fill(color);
             }
@@ -112,6 +121,7 @@ export class Particles extends Container {
 
     destroy(): void {
         this.removeChildren();
+
         super.destroy();
 
         // logger.debug('Particles component destroyed');

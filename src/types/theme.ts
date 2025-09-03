@@ -49,13 +49,17 @@ export const darkTheme: ThemeColors = {
 };
 
 export const getThemeColors = (theme: Theme): ThemeColors => {
+    let themeColors: ThemeColors;
+
     if (theme === 'system') {
         const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
 
-        return prefersDark ? darkTheme : lightTheme;
+        themeColors = prefersDark ? darkTheme : lightTheme;
+    } else {
+        themeColors = theme === 'dark' ? darkTheme : lightTheme;
     }
 
-    return theme === 'dark' ? darkTheme : lightTheme;
+    return themeColors;
 };
 
 export const getThemeConfig = (theme: Theme): ThemeConfig => {

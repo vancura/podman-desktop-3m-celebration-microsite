@@ -22,6 +22,7 @@ export class ThemeManager {
     private loadStoredTheme(): Theme {
         // Only use localStorage if GDPR allows (no cookie banner needed)
         // For EU users, we'll detect based on user agent and skip storage.
+        let result: Theme = 'system';
         const isEUUser = this.isEUUser();
 
         if (!isEUUser) {
@@ -29,14 +30,14 @@ export class ThemeManager {
                 const stored = localStorage.getItem('podman-theme-preference');
 
                 if (stored && ['light', 'dark', 'system'].includes(stored)) {
-                    return stored as Theme;
+                    result = stored as Theme;
                 }
             } catch (error) {
                 logger.warn('Could not access localStorage for theme preference', error);
             }
         }
 
-        return 'system';
+        return result;
     }
 
     private isEUUser(): boolean {
@@ -93,15 +94,15 @@ export class ThemeManager {
     }
 
     setTheme(theme: Theme, store: boolean = true): void {
-        if (this.currentTheme === theme) return;
+        if (this.currentTheme !== theme) {
+            logger.info('Theme changed', { from: this.currentTheme, to: theme });
 
-        logger.info('Theme changed', { from: this.currentTheme, to: theme });
+            this.currentTheme = theme;
+            this.updateThemeConfig();
 
-        this.currentTheme = theme;
-        this.updateThemeConfig();
-
-        if (store) {
-            this.storeTheme(theme);
+            if (store) {
+                this.storeTheme(theme);
+            }
         }
     }
 

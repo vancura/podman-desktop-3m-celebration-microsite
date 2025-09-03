@@ -60,7 +60,9 @@ class Logger {
     }
 
     private log(level: LogLevel, message: string, data?: unknown, stack?: string): void {
-        if (level < this.level) return;
+        if (level < this.level) {
+            return;
+        }
 
         const entry: LogEntry = {
             timestamp: Date.now(),

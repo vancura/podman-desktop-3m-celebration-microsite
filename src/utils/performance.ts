@@ -16,11 +16,34 @@ interface PerformanceStats {
 }
 
 export class PerformanceMonitor {
-    private stats: PerformanceStats;
+    private static readonly CONFIG = {
+        // Performance thresholds and timing constants.
+        TARGET_FPS: 60,
+        FPS_DROP_THRESHOLD: 55, // below this is considered dropped
+        POOR_PERFORMANCE_THRESHOLD: 30,
+
+        // Frame tracking configuration.
+        FRAME_HISTORY_SIZE: 60, // track last 60 frames for average
+
+        // Update intervals (in frame counts).
+        MEMORY_UPDATE_INTERVAL: 60, // update memory every 60 frames
+        PERFORMANCE_LOG_INTERVAL: 300, // log every 300 frames (5 seconds at 60fps)
+
+        // Time conversion constants.
+        MS_TO_SECONDS: 1000,
+        BYTES_TO_MB: 1024 * 1024,
+
+        // Display precision constants.
+        FPS_DECIMAL_PLACES: 1,
+        TIME_DECIMAL_PLACES: 2,
+        MEMORY_DECIMAL_PLACES: 1,
+    };
+
+    private readonly stats: PerformanceStats;
+
     private frameCount = 0;
     private lastTime = 0;
     private frameHistory: number[] = [];
-    private readonly historySize = 60; // Track last 60 frames for average
     private renderStartTime = 0;
     private updateStartTime = 0;
     private isRecording = false;
@@ -66,7 +89,9 @@ export class PerformanceMonitor {
 
         if (this.lastTime > 0) {
             const deltaTime = now - this.lastTime;
+
             this.updateFPS(deltaTime);
+
             this.stats.frameTime = deltaTime;
             this.stats.totalTime = now;
         }
@@ -103,32 +128,34 @@ export class PerformanceMonitor {
     endFrame(): void {
         this.isRecording = false;
 
-        // Update memory usage periodically
-        if (this.frameCount % 60 === 0) {
+        // Update memory usage periodically.
+        if (this.frameCount % PerformanceMonitor.CONFIG.MEMORY_UPDATE_INTERVAL === 0) {
             this.updateMemoryUsage();
         }
 
-        // Log performance every 300 frames (5 seconds at 60fps)
-        if (this.frameCount % 300 === 0) {
+        // Log performance every interval.
+        if (this.frameCount % PerformanceMonitor.CONFIG.PERFORMANCE_LOG_INTERVAL === 0) {
             this.logPerformanceStats();
         }
     }
 
     private updateFPS(deltaTime: number): void {
-        this.stats.fps = 1000 / deltaTime;
+        this.stats.fps = PerformanceMonitor.CONFIG.MS_TO_SECONDS / deltaTime;
 
         // Track frame history for average calculation.
         this.frameHistory.push(this.stats.fps);
-        if (this.frameHistory.length > this.historySize) {
+
+        if (this.frameHistory.length > PerformanceMonitor.CONFIG.FRAME_HISTORY_SIZE) {
             this.frameHistory.shift();
         }
 
         // Calculate average FPS.
         const sum = this.frameHistory.reduce((a, b) => a + b, 0);
+
         this.stats.averageFPS = sum / this.frameHistory.length;
 
-        // Count dropped frames (assuming 60fps target).
-        if (this.stats.fps < 55) {
+        // Count dropped frames
+        if (this.stats.fps < PerformanceMonitor.CONFIG.FPS_DROP_THRESHOLD) {
             this.stats.droppedFrames++;
         }
     }
@@ -166,7 +193,7 @@ export class PerformanceMonitor {
             ...(memoryUsage !== undefined && { memoryUsage }),
         });
 
-        if (this.stats.averageFPS < 30) {
+        if (this.stats.averageFPS < PerformanceMonitor.CONFIG.POOR_PERFORMANCE_THRESHOLD) {
             logger.warn('Poor performance detected', {
                 averageFPS: this.stats.averageFPS,
                 droppedFrames: this.stats.droppedFrames,
@@ -182,13 +209,16 @@ export class PerformanceMonitor {
 
     getFormattedStats(): string {
         const memory = this.stats.memoryUsage;
-        const memoryMB = memory ? `${(memory.used / 1024 / 1024).toFixed(1)}MB` : 'N/A';
+
+        const memoryMB = memory
+            ? `${(memory.used / PerformanceMonitor.CONFIG.BYTES_TO_MB).toFixed(PerformanceMonitor.CONFIG.MEMORY_DECIMAL_PLACES)}MB`
+            : 'N/A';
 
         return [
-            `FPS: ${this.stats.fps.toFixed(1)} (avg: ${this.stats.averageFPS.toFixed(1)})`,
-            `Frame: ${this.stats.frameTime.toFixed(2)}ms`,
-            `Update: ${this.stats.updateTime.toFixed(2)}ms`,
-            `Render: ${this.stats.renderTime.toFixed(2)}ms`,
+            `FPS: ${this.stats.fps.toFixed(PerformanceMonitor.CONFIG.FPS_DECIMAL_PLACES)} (avg: ${this.stats.averageFPS.toFixed(PerformanceMonitor.CONFIG.FPS_DECIMAL_PLACES)})`,
+            `Frame: ${this.stats.frameTime.toFixed(PerformanceMonitor.CONFIG.TIME_DECIMAL_PLACES)}ms`,
+            `Update: ${this.stats.updateTime.toFixed(PerformanceMonitor.CONFIG.TIME_DECIMAL_PLACES)}ms`,
+            `Render: ${this.stats.renderTime.toFixed(PerformanceMonitor.CONFIG.TIME_DECIMAL_PLACES)}ms`,
             `Memory: ${memoryMB}`,
             `Dropped: ${this.stats.droppedFrames}`,
         ].join(' | ');
@@ -199,7 +229,21 @@ export class PerformanceMonitor {
         this.lastTime = 0;
         this.frameHistory = [];
         this.stats.droppedFrames = 0;
+
         logger.info('Performance monitor reset');
+    }
+
+    // Static getters to expose constants for external use (e.g., PerformancePanel)
+    static get BYTES_TO_MEGABYTES(): number {
+        return PerformanceMonitor.CONFIG.BYTES_TO_MB;
+    }
+
+    static get PERFORMANCE_THRESHOLDS() {
+        return {
+            TARGET_FPS: PerformanceMonitor.CONFIG.TARGET_FPS,
+            FPS_DROP: PerformanceMonitor.CONFIG.FPS_DROP_THRESHOLD,
+            POOR_PERFORMANCE: PerformanceMonitor.CONFIG.POOR_PERFORMANCE_THRESHOLD,
+        };
     }
 }
 

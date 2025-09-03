@@ -235,10 +235,21 @@ class PodmanCelebrationApp {
         if (this.layoutManager) {
             const components: Parameters<typeof this.layoutManager.setComponents>[0] = {};
 
-            if (this.tilingBackground) components.tilingBackground = this.tilingBackground;
-            if (this.celebrationScene) components.celebrationScene = this.celebrationScene;
-            if (this.performancePanel) components.performancePanel = this.performancePanel;
-            if (this.themeToggle) components.themeToggle = this.themeToggle;
+            if (this.tilingBackground) {
+                components.tilingBackground = this.tilingBackground;
+            }
+
+            if (this.celebrationScene) {
+                components.celebrationScene = this.celebrationScene;
+            }
+
+            if (this.performancePanel) {
+                components.performancePanel = this.performancePanel;
+            }
+
+            if (this.themeToggle) {
+                components.themeToggle = this.themeToggle;
+            }
 
             this.layoutManager.setComponents(components);
         }

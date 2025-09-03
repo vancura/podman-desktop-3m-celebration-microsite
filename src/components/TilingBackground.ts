@@ -176,7 +176,6 @@ export class TilingBackground extends Container {
      */
     resize(width: number, height: number): void {
         // const resizeStartTime = performance.now();
-
         /*
         logger.debug('Tiling background resize requested', {
             requestedWidth: width,
@@ -186,55 +185,50 @@ export class TilingBackground extends Container {
         });
         */
 
-        if (!this.isInitialized || !this.tilingSprite) {
+        if (this.isInitialized && this.tilingSprite) {
+            const pixelPerfectWidth = Math.round(width);
+            const pixelPerfectHeight = Math.round(height);
+
+            /*
+            logger.debug('Applying pixel-perfect dimensions', {
+                originalWidth: width,
+                originalHeight: height,
+                pixelPerfectWidth,
+                pixelPerfectHeight,
+                widthAdjustment: pixelPerfectWidth - width,
+                heightAdjustment: pixelPerfectHeight - height,
+            });
+            */
+
+            /*
+            const previousWidth = this.tilingSprite.width;
+            const previousHeight = this.tilingSprite.height;
+            */
+
+            this.tilingSprite.width = pixelPerfectWidth;
+            this.tilingSprite.height = pixelPerfectHeight;
+            this.tilingSprite.tilePosition.set(0, 0);
+            this.tilingSprite.x = Math.round(this.tilingSprite.x);
+            this.tilingSprite.y = Math.round(this.tilingSprite.y);
+
+            /*
+            const resizeEndTime = performance.now();
+            logger.info('Tiling background resized successfully', {
+                width: pixelPerfectWidth,
+                height: pixelPerfectHeight,
+                previousWidth,
+                previousHeight,
+                resizeTime: resizeEndTime - resizeStartTime,
+                tilePositionX: this.tilingSprite.tilePosition.x,
+                tilePositionY: this.tilingSprite.tilePosition.y,
+            });
+            */
+        } else {
             logger.warn('Resize skipped - component not ready', {
                 isInitialized: this.isInitialized,
                 hasTilingSprite: this.tilingSprite !== null,
             });
-
-            return;
         }
-
-        const pixelPerfectWidth = Math.round(width);
-        const pixelPerfectHeight = Math.round(height);
-
-        /*
-        logger.debug('Applying pixel-perfect dimensions', {
-            originalWidth: width,
-            originalHeight: height,
-            pixelPerfectWidth,
-            pixelPerfectHeight,
-            widthAdjustment: pixelPerfectWidth - width,
-            heightAdjustment: pixelPerfectHeight - height,
-        });
-        */
-
-        /*
-        const previousWidth = this.tilingSprite.width;
-        const previousHeight = this.tilingSprite.height;
-        */
-
-        this.tilingSprite.width = pixelPerfectWidth;
-        this.tilingSprite.height = pixelPerfectHeight;
-
-        this.tilingSprite.tilePosition.set(0, 0);
-
-        this.tilingSprite.x = Math.round(this.tilingSprite.x);
-        this.tilingSprite.y = Math.round(this.tilingSprite.y);
-
-        /*
-        const resizeEndTime = performance.now();
-
-        logger.info('Tiling background resized successfully', {
-            width: pixelPerfectWidth,
-            height: pixelPerfectHeight,
-            previousWidth,
-            previousHeight,
-            resizeTime: resizeEndTime - resizeStartTime,
-            tilePositionX: this.tilingSprite.tilePosition.x,
-            tilePositionY: this.tilingSprite.tilePosition.y,
-        });
-        */
     }
 
     /**
@@ -248,33 +242,34 @@ export class TilingBackground extends Container {
             hasTilingSprite: this.tilingSprite !== null,
         });
         */
-
         this.themeConfig = themeConfig;
 
-        if (!this.tilingSprite) {
+        let previousTint: number | undefined;
+        let previousAlpha: number | undefined;
+
+        if (this.tilingSprite) {
+            previousTint = this.tilingSprite.tint;
+            previousAlpha = this.tilingSprite.alpha;
+
+            // Optional: Apply subtle tinting based on theme
+            // For most backgrounds, you'll want to keep this neutral.
+            this.tilingSprite.tint = 0xffffff; // keep original colors
+
+            // You can add theme-based effects here if needed:
+            // - Darker tint for dark themes
+            // - Adjust alpha based on theme
+            // - Different blend modes
+
+            logger.info('Tiling background theme updated successfully', {
+                theme: themeConfig.theme,
+                previousTint,
+                newTint: this.tilingSprite.tint,
+                previousAlpha,
+                newAlpha: this.tilingSprite.alpha,
+            });
+        } else {
             logger.warn('Theme update skipped - no tiling sprite available');
-            return;
         }
-
-        const previousTint = this.tilingSprite.tint;
-        const previousAlpha = this.tilingSprite.alpha;
-
-        // Optional: Apply subtle tinting based on theme
-        // For most backgrounds, you'll want to keep this neutral.
-        this.tilingSprite.tint = 0xffffff; // Keep original colors
-
-        // You can add theme-based effects here if needed:
-        // - Darker tint for dark themes
-        // - Adjust alpha based on theme
-        // - Different blend modes
-
-        logger.info('Tiling background theme updated successfully', {
-            theme: themeConfig.theme,
-            previousTint,
-            newTint: this.tilingSprite.tint,
-            previousAlpha,
-            newAlpha: this.tilingSprite.alpha,
-        });
     }
 
     /**
@@ -283,25 +278,26 @@ export class TilingBackground extends Container {
     getTextureInfo(): { width: number; height: number; loaded: boolean } | null {
         // logger.debug('Texture info requested');
 
-        if (!this.texture) {
+        let textureInfo: { width: number; height: number; loaded: boolean } | null = null;
+
+        if (this.texture) {
+            textureInfo = {
+                width: this.texture.width,
+                height: this.texture.height,
+                loaded: !this.texture.destroyed,
+            };
+
+            /*
+            logger.debug('Texture info retrieved', {
+                ...textureInfo,
+                sourceWidth: this.texture.source.width,
+                sourceHeight: this.texture.source.height,
+                label: this.texture.label,
+            });
+            */
+        } else {
             logger.warn('Cannot provide texture info - texture not available');
-            return null;
         }
-
-        const textureInfo = {
-            width: this.texture.width,
-            height: this.texture.height,
-            loaded: !this.texture.destroyed,
-        };
-
-        /*
-        logger.debug('Texture info retrieved', {
-            ...textureInfo,
-            sourceWidth: this.texture.source.width,
-            sourceHeight: this.texture.source.height,
-            label: this.texture.label,
-        });
-        */
 
         return textureInfo;
     }

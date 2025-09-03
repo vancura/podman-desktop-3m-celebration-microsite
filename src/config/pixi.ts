@@ -55,12 +55,16 @@ const getOptimalResolution = (): number => {
     // Detect retina/HiDPI displays.
     const devicePixelRatio = window.devicePixelRatio || 1;
 
+    let resolution: number;
+
     // Cap resolution for performance while maintaining sharpness.
     if (devicePixelRatio >= 2) {
-        return Math.min(devicePixelRatio, 2);
+        resolution = Math.min(devicePixelRatio, 2);
+    } else {
+        resolution = 1;
     }
 
-    return 1;
+    return resolution;
 };
 
 const getPreferredPowerProfile = (): 'high-performance' | 'low-power' => {

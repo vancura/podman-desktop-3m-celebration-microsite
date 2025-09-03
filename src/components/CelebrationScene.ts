@@ -6,6 +6,31 @@ import { Particles } from './Particles';
 import type { ThemeConfig } from '../types/theme';
 
 export class CelebrationScene extends Container {
+    private static readonly CONFIG = {
+        // Layout and positioning constants.
+        Z_INDEX_ABOVE_BACKGROUND: 10, // above background but below UI
+        TITLE_VERTICAL_OFFSET: 50,
+        SUBTITLE_VERTICAL_OFFSET: 50,
+
+        // Typography constants.
+        TITLE_FONT_SIZE: 48,
+        SUBTITLE_FONT_SIZE: 24,
+        FONT_FAMILY: 'system-ui, -apple-system, sans-serif',
+
+        // Drop shadow constants.
+        DROP_SHADOW_ALPHA: 0.8,
+        DROP_SHADOW_BLUR: 4,
+        DROP_SHADOW_ANGLE: Math.PI / 6,
+        DROP_SHADOW_DISTANCE: 6,
+
+        // Content constants.
+        TITLE_TEXT: 'Podman Desktop\n3 Million Downloads!',
+        SUBTITLE_TEXT: 'Thank you to our amazing community!',
+
+        // Anchor position (center).
+        CENTER_ANCHOR: 0.5,
+    };
+
     private titleText: Text | undefined;
     private subtitleText: Text | undefined;
     private particles: Particles | undefined;
@@ -19,7 +44,7 @@ export class CelebrationScene extends Container {
         this.titleText = undefined;
         this.subtitleText = undefined;
         this.particles = undefined;
-        this.zIndex = 10; // above background but below UI
+        this.zIndex = CelebrationScene.CONFIG.Z_INDEX_ABOVE_BACKGROUND;
 
         logger.debug('CelebrationScene constructor', {
             theme: themeConfig.theme,
@@ -63,26 +88,26 @@ export class CelebrationScene extends Container {
 
     private createTitleText(): void {
         const titleStyle = new TextStyle({
-            fontFamily: 'system-ui, -apple-system, sans-serif',
-            fontSize: 48,
+            fontFamily: CelebrationScene.CONFIG.FONT_FAMILY,
+            fontSize: CelebrationScene.CONFIG.TITLE_FONT_SIZE,
             fontWeight: 'bold',
             fill: this.currentThemeConfig.colors.primary,
             align: 'center',
             dropShadow: {
                 color: this.currentThemeConfig.colors.background,
-                alpha: 0.8,
-                blur: 4,
-                angle: Math.PI / 6,
-                distance: 6,
+                alpha: CelebrationScene.CONFIG.DROP_SHADOW_ALPHA,
+                blur: CelebrationScene.CONFIG.DROP_SHADOW_BLUR,
+                angle: CelebrationScene.CONFIG.DROP_SHADOW_ANGLE,
+                distance: CelebrationScene.CONFIG.DROP_SHADOW_DISTANCE,
             },
         });
 
         this.titleText = new Text({
-            text: 'Podman Desktop\n3 Million Downloads!',
+            text: CelebrationScene.CONFIG.TITLE_TEXT,
             style: titleStyle,
         });
 
-        this.titleText.anchor.set(0.5);
+        this.titleText.anchor.set(CelebrationScene.CONFIG.CENTER_ANCHOR);
         this.addChild(this.titleText);
 
         logger.debug('Title text created', {
@@ -93,18 +118,18 @@ export class CelebrationScene extends Container {
 
     private createSubtitleText(): void {
         const subtitleStyle = new TextStyle({
-            fontFamily: 'system-ui, -apple-system, sans-serif',
-            fontSize: 24,
+            fontFamily: CelebrationScene.CONFIG.FONT_FAMILY,
+            fontSize: CelebrationScene.CONFIG.SUBTITLE_FONT_SIZE,
             fill: this.currentThemeConfig.colors.text,
             align: 'center',
         });
 
         this.subtitleText = new Text({
-            text: 'Thank you to our amazing community!',
+            text: CelebrationScene.CONFIG.SUBTITLE_TEXT,
             style: subtitleStyle,
         });
 
-        this.subtitleText.anchor.set(0.5);
+        this.subtitleText.anchor.set(CelebrationScene.CONFIG.CENTER_ANCHOR);
         this.addChild(this.subtitleText);
 
         logger.debug('Subtitle text created', {
@@ -121,48 +146,60 @@ export class CelebrationScene extends Container {
     }
 
     updateLayout(screenWidth: number, screenHeight: number): void {
-        if (!this.isInitialized) {
-            return;
+        if (this.isInitialized) {
+            const centerX = this.calculateCenterX(screenWidth);
+            const centerY = this.calculateCenterY(screenHeight);
+
+            if (this.titleText) {
+                this.titleText.position.set(
+                    centerX,
+                    centerY - CelebrationScene.CONFIG.TITLE_VERTICAL_OFFSET
+                );
+            }
+
+            if (this.subtitleText) {
+                this.subtitleText.position.set(
+                    centerX,
+                    centerY + CelebrationScene.CONFIG.SUBTITLE_VERTICAL_OFFSET
+                );
+            }
+
+            if (this.particles) {
+                this.particles.resize(screenWidth, screenHeight);
+            }
+
+            logger.debug('Scene layout updated', {
+                screenWidth,
+                screenHeight,
+                centerX,
+                centerY,
+            });
         }
+    }
 
-        const centerX = screenWidth / 2;
-        const centerY = screenHeight / 2;
+    private calculateCenterX(screenWidth: number): number {
+        return screenWidth / 2;
+    }
 
-        if (this.titleText) {
-            this.titleText.position.set(centerX, centerY - 50);
-        }
-
-        if (this.subtitleText) {
-            this.subtitleText.position.set(centerX, centerY + 50);
-        }
-
-        if (this.particles) {
-            this.particles.resize(screenWidth, screenHeight);
-        }
-
-        logger.debug('Scene layout updated', {
-            screenWidth,
-            screenHeight,
-            centerX,
-            centerY,
-        });
+    private calculateCenterY(screenHeight: number): number {
+        return screenHeight / 2;
     }
 
     updateTheme(themeConfig: ThemeConfig): void {
         this.currentThemeConfig = themeConfig;
 
-        if (this.titleText && this.titleText.style instanceof TextStyle) {
+        if (this.titleText) {
             this.titleText.style.fill = themeConfig.colors.primary;
             this.titleText.style.dropShadow = {
                 color: themeConfig.colors.background,
-                alpha: 0.8,
-                blur: 4,
-                angle: Math.PI / 6,
-                distance: 6,
+                alpha: CelebrationScene.CONFIG.DROP_SHADOW_ALPHA,
+                blur: CelebrationScene.CONFIG.DROP_SHADOW_BLUR,
+                angle: CelebrationScene.CONFIG.DROP_SHADOW_ANGLE,
+                distance: CelebrationScene.CONFIG.DROP_SHADOW_DISTANCE,
             };
         }
 
-        if (this.subtitleText && this.subtitleText.style instanceof TextStyle) {
+        if (this.subtitleText) {
             this.subtitleText.style.fill = themeConfig.colors.text;
         }
 

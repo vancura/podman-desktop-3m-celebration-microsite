@@ -35,11 +35,13 @@ export class LayoutManager {
     setComponents(components: LayoutComponents): void {
         this.components = { ...components };
 
+        const getComponentStatus = (component: unknown): boolean => component !== undefined;
+
         logger.debug('Layout components registered', {
-            tilingBackground: !!components.tilingBackground,
-            celebrationScene: !!components.celebrationScene,
-            performancePanel: !!components.performancePanel,
-            themeToggle: !!components.themeToggle,
+            tilingBackground: getComponentStatus(components.tilingBackground),
+            celebrationScene: getComponentStatus(components.celebrationScene),
+            performancePanel: getComponentStatus(components.performancePanel),
+            themeToggle: getComponentStatus(components.themeToggle),
         });
     }
 
@@ -107,68 +109,6 @@ export class LayoutManager {
             height: this.currentHeight,
         });
     }
-
-    getCurrentDimensions(): { width: number; height: number } {
-        return {
-            width: this.currentWidth,
-            height: this.currentHeight,
-        };
-    }
-
-    forceLayoutUpdate(): void {
-        logger.debug('Forcing layout update');
-        this.updateAllLayouts();
-    }
-
-    positionComponent(
-        component: { position: { x: number; y: number } },
-        x: number,
-        y: number
-    ): void {
-        component.position.x = x;
-        component.position.y = y;
-
-        logger.debug('Component positioned', { x, y });
-    }
-
-    centerComponent(component: {
-        position: { x: number; y: number };
-        anchor?: { set(x: number, y?: number): void };
-    }): void {
-        const centerX = this.currentWidth / 2;
-        const centerY = this.currentHeight / 2;
-
-        if (component.anchor) {
-            component.anchor.set(0.5);
-        }
-
-        component.position.x = centerX;
-        component.position.y = centerY;
-
-        logger.debug('Component centered', {
-            centerX,
-            centerY,
-            screenWidth: this.currentWidth,
-            screenHeight: this.currentHeight,
-        });
-    }
-
-    getSafeAreaBounds(): {
-        x: number;
-        y: number;
-        width: number;
-        height: number;
-    } {
-        const padding = 20;
-
-        return {
-            x: padding,
-            y: padding,
-            width: this.currentWidth - padding * 2,
-            height: this.currentHeight - padding * 2,
-        };
-    }
-
     destroy(): void {
         const destroyStartTime = performance.now();
 
