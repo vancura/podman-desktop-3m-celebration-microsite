@@ -5,10 +5,8 @@ pnpm-lock.yaml
 
 # Build outputs
 dist
-build
 .output
 .vercel
-.vite
 
 # Git and system files
 .git
@@ -16,7 +14,6 @@ build
 
 # Generated files
 vite.config.*.timestamp-*
-**/*.min.js
 **/*.min.css
 **/*.tsbuildinfo
 
@@ -39,7 +36,6 @@ coverage
 .claude/
 
 # Cache directories
-.cache
 .rpt2_cache/
 .rts2_cache_cjs/
 .rts2_cache_es/
@@ -56,9 +52,3 @@ coverage
 # Pixi.js specific - assets that shouldn't be formatted
 public/assets/**/*.json
 src/assets/**/*.json
-
-# Vercel deployment files
-.vercel
-
-# TypeScript declaration files (generated)
-**/*.d.ts
