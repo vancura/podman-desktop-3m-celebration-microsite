@@ -1,7 +1,7 @@
 {
   "name": "podman-desktop-3m-celebration-microsite",
   "version": "1.0.0",
-  "description": "A Pixi.js-powered microsite celebrating Podman Desktop's 3 million downloads",
+  "description": "Celebrating Podman Desktop's 3 million downloads milestone. Podman Desktop is the best free and open source tool to work with Containers and Kubernetes for developers.",
   "main": "dist/index.js",
   "type": "module",
   "scripts": {
@@ -15,7 +15,20 @@
     "format": "prettier --write .",
     "prepare": "husky"
   },
-  "keywords": ["pixi.js", "typescript", "microsite", "podman desktop", "webgl"],
+  "keywords": [
+    "pixi.js",
+    "typescript",
+    "microsite",
+    "podman desktop",
+    "webgl",
+    "containers",
+    "kubernetes",
+    "red hat",
+    "open source",
+    "developer tools",
+    "celebration",
+    "3 million downloads"
+  ],
   "author": "@vancura",
   "license": "MIT",
   "repository": {

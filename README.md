@@ -1,8 +1,10 @@
-# Podman Desktop 3M Celebration Microsite
+# Podman Desktop – 3 Million Downloads Celebration
 
 A fast, modern Pixi.js-powered microsite celebrating Podman Desktop reaching 3
-million downloads. Built with TypeScript, featuring WebGL/WebGPU rendering,
-theme switching, performance monitoring, and audio support.
+million downloads. Podman Desktop is the best free and open source tool for
+developers to work with Containers and Kubernetes. This interactive experience
+is built with TypeScript, featuring WebGL/WebGPU rendering, theme switching,
+performance monitoring, and audio support.
 
 ## Features
 
@@ -53,7 +55,7 @@ pnpm install
 
 3. Configure commit signing (required):
 
-**Option A: SSH Signing (Recommended)**
+#### Option A: SSH Signing (Recommended)
 
 ```bash
 git config --global user.signingkey ~/.ssh/id_ed25519.pub
@@ -61,7 +63,7 @@ git config --global gpg.format ssh
 git config --global commit.gpgsign true
 ```
 
-**Option B: GPG Signing**
+#### Option B: GPG Signing
 
 ```bash
 git config --global user.signingkey YOUR_GPG_KEY_ID
@@ -201,7 +203,8 @@ theme manager.
 
 ### Theme Switching
 
-Use the polished theme toggle buttons in the top-right corner:
+Use the polished theme toggle buttons in the top-right corner to customize your
+Podman Desktop celebration experience:
 
 - Light theme - Clean, bright interface
 - Dark theme - Easy on the eyes for low-light environments
@@ -354,11 +357,16 @@ MIT License - see the [LICENSE](LICENSE) file for details.
 ## About
 
 This microsite celebrates the incredible milestone of 3 million downloads for
-Podman Desktop. It showcases modern web technologies while providing an
-engaging, accessible experience for the community.
+Podman Desktop – the best free and open source tool for developers to work with
+Containers and Kubernetes. Podman Desktop is published by Red Hat and provides
+an intuitive and user-friendly interface to effortlessly build, manage, and
+deploy containers and Kubernetes – all from your desktop.
 
-Built by [@vancura](https://github.com/vancura) for the Podman Desktop
-community.
+This celebration experience showcases modern web technologies while providing an
+engaging, accessible tribute to the Podman Desktop community.
+
+Built by [@vancura](https://github.com/vancura) for the Podman Desktop community
+and Red Hat.
 
 ---
 

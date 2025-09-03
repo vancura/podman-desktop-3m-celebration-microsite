@@ -1,0 +1,34 @@
+{
+  "name": "Podman Desktop – 3 Million Downloads Celebration",
+  "short_name": "Podman Desktop 3M",
+  "description": "Celebrating Podman Desktop's 3 million downloads milestone. Podman Desktop is the best free and open source tool for developers to work with Containers and Kubernetes.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#0066cc",
+  "orientation": "any",
+  "categories": ["productivity", "developer", "utilities"],
+  "lang": "en-US",
+  "dir": "ltr",
+  "scope": "/",
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "32x32",
+      "type": "image/x-icon",
+      "purpose": "any maskable"
+    }
+  ],
+  "launch_handler": {
+    "client_mode": "navigate-existing"
+  },
+  "edge_side_panel": {},
+  "screenshots": [],
+  "prefer_related_applications": false,
+  "related_applications": [
+    {
+      "platform": "web",
+      "url": "https://podman-desktop-3m-celebration.vercel.app/"
+    }
+  ]
+}
