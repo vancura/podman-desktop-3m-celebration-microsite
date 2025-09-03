@@ -4,6 +4,10 @@ import { performanceMonitor } from '../utils/performance';
 
 import type { ThemeConfig } from '../types/theme';
 
+const PANEL_WIDTH = 300;
+const PANEL_HEIGHT = 130;
+const PANEL_CONTENT_HEIGHT = 120;
+
 export class PerformancePanel extends Container {
     private background!: Graphics;
     private fpsText!: Text;
@@ -29,10 +33,9 @@ export class PerformancePanel extends Container {
     }
 
     private createUI(): void {
-        // Create background with rounded corners
         this.background = new Graphics();
         this.background
-            .rect(0, 0, 300, 130)
+            .rect(0, 0, PANEL_WIDTH, PANEL_HEIGHT)
             .fill({ color: this.themeConfig.colors.surface, alpha: 0.9 })
             .stroke({ width: 1, color: this.themeConfig.colors.primary });
         this.addChild(this.background);
@@ -123,9 +126,9 @@ export class PerformancePanel extends Container {
 
         this.background.clear();
         this.background
-            .roundRect(0, 0, 300, 120, 8)
+            .rect(0, 0, PANEL_WIDTH, PANEL_CONTENT_HEIGHT)
             .fill({ color: this.themeConfig.colors.surface, alpha: 0.9 })
-            .stroke({ width: 2, color: this.themeConfig.colors.primary, alpha: 0.5 });
+            .stroke({ width: 1, color: this.themeConfig.colors.primary, alpha: 0.5 });
 
         if (this.fpsText.style instanceof TextStyle) {
             this.fpsText.style.fill = this.themeConfig.colors.primary;
