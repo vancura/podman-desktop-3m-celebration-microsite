@@ -1,5 +1,6 @@
-import { Application, Container, Graphics, Text, TextStyle } from 'pixi.js';
+import { Application, Container, Text, TextStyle } from 'pixi.js';
 
+import { Particles } from './components/Particles';
 import { PerformancePanel } from './components/PerformancePanel';
 import { ThemeToggle } from './components/ThemeToggle';
 import { TilingBackground } from './components/TilingBackground';
@@ -10,15 +11,6 @@ import { soundManager } from './utils/sound';
 import { themeManager } from './utils/theme';
 
 import type { ThemeConfig } from './types/theme';
-
-interface ParticleVelocity {
-    x: number;
-    y: number;
-}
-
-interface ParticleGraphics extends Graphics {
-    velocity?: ParticleVelocity;
-}
 
 interface WindowWithDebug extends Window {
     app?: PodmanCelebrationApp;
@@ -31,6 +23,7 @@ class PodmanCelebrationApp {
     private app: Application;
     private mainContainer: Container;
     private tilingBackground?: TilingBackground;
+    private particles?: Particles;
     private performancePanel?: PerformancePanel;
     private themeToggle?: ThemeToggle;
     private currentThemeConfig: ThemeConfig;
@@ -259,45 +252,12 @@ class PodmanCelebrationApp {
         subtitle.position.set(this.app.screen.width / 2, this.app.screen.height / 2 + 50);
         this.mainContainer.addChild(subtitle);
 
-        // Add some celebratory graphics
-        const celebration = this.createCelebrationGraphics();
-        this.mainContainer.addChild(celebration);
+        // Add celebratory particles
+        this.particles = new Particles(this.currentThemeConfig);
+        this.particles.resize(this.app.screen.width, this.app.screen.height);
+        this.mainContainer.addChild(this.particles);
 
         logger.debug('Scene created');
-    }
-
-    private createCelebrationGraphics(): Container {
-        const container = new Container();
-
-        // Create some animated particles/confetti
-        for (let i = 0; i < 20; i++) {
-            const particle = new Graphics();
-            const colors = [
-                this.currentThemeConfig.colors.primary,
-                this.currentThemeConfig.colors.accent,
-                this.currentThemeConfig.colors.success,
-                this.currentThemeConfig.colors.warning,
-            ];
-
-            const color = colors[Math.floor(Math.random() * colors.length)];
-            particle.rect(0, 0, 8, 8).fill(color);
-
-            particle.position.set(
-                Math.random() * this.app.screen.width,
-                Math.random() * this.app.screen.height
-            );
-
-            // Add simple animation data
-            const particleWithVelocity = particle as ParticleGraphics;
-            particleWithVelocity.velocity = {
-                x: (Math.random() - 0.5) * 2,
-                y: Math.random() * 2 + 1,
-            };
-
-            container.addChild(particle);
-        }
-
-        return container;
     }
 
     private setupUI(): void {
@@ -363,8 +323,9 @@ class PodmanCelebrationApp {
 
         this.app.renderer.resize(clampedWidth, clampedHeight);
 
-        // Update tiling background size
+        // Update component sizes
         this.tilingBackground?.resize(clampedWidth, clampedHeight);
+        this.particles?.resize(clampedWidth, clampedHeight);
 
         // Update UI component positions
         this.themeToggle?.positionInCorner(clampedWidth, clampedHeight, 'top-right');
@@ -393,21 +354,6 @@ class PodmanCelebrationApp {
                 } else if (isSubtitle) {
                     child.position.y = centerY + 50;
                 }
-            }
-        });
-
-        // Also update particle positions to fill the new screen
-        this.mainContainer.children.forEach(child => {
-            if (child instanceof Container && child !== this.mainContainer) {
-                child.children.forEach(particle => {
-                    // Keep particles within screen bounds
-                    if (particle.position.x > this.app.screen.width) {
-                        particle.position.x = Math.random() * this.app.screen.width;
-                    }
-                    if (particle.position.y > this.app.screen.height) {
-                        particle.position.y = Math.random() * this.app.screen.height;
-                    }
-                });
             }
         });
     }
@@ -460,30 +406,7 @@ class PodmanCelebrationApp {
     }
 
     private update(): void {
-        this.updateAnimations();
-    }
-
-    private updateAnimations(): void {
-        this.mainContainer.children.forEach(child => {
-            if (child instanceof Container) {
-                child.children.forEach(particle => {
-                    const particleWithVelocity = particle as ParticleGraphics;
-                    if (particleWithVelocity.velocity) {
-                        const velocity = particleWithVelocity.velocity;
-                        particle.position.x += velocity.x;
-                        particle.position.y += velocity.y;
-
-                        // Wrap around screen
-                        if (particle.position.x < 0) particle.position.x = this.app.screen.width;
-                        if (particle.position.x > this.app.screen.width) particle.position.x = 0;
-                        if (particle.position.y > this.app.screen.height) {
-                            particle.position.y = -10;
-                            particle.position.x = Math.random() * this.app.screen.width;
-                        }
-                    }
-                });
-            }
-        });
+        this.particles?.updateAnimations();
     }
 
     private updateTheme(): void {
@@ -494,6 +417,7 @@ class PodmanCelebrationApp {
         this.tilingBackground?.updateTheme(this.currentThemeConfig);
 
         // Update UI components
+        this.particles?.updateTheme(this.currentThemeConfig);
         this.performancePanel?.updateTheme(this.currentThemeConfig);
         this.themeToggle?.updateTheme(this.currentThemeConfig);
 
@@ -506,7 +430,6 @@ class PodmanCelebrationApp {
                 if (child.style instanceof TextStyle) {
                     if (isTitle) {
                         child.style.fill = this.currentThemeConfig.colors.primary;
-                        // Update drop shadow color
                         child.style.dropShadow = {
                             color: this.currentThemeConfig.colors.background,
                             alpha: 0.8,
@@ -518,21 +441,6 @@ class PodmanCelebrationApp {
                         child.style.fill = this.currentThemeConfig.colors.text;
                     }
                 }
-            } else if (child instanceof Container) {
-                // Update particle colors
-                child.children.forEach(particle => {
-                    if (particle instanceof Graphics) {
-                        const colors = [
-                            this.currentThemeConfig.colors.primary,
-                            this.currentThemeConfig.colors.accent,
-                            this.currentThemeConfig.colors.success,
-                            this.currentThemeConfig.colors.warning,
-                        ];
-                        const color = colors[Math.floor(Math.random() * colors.length)];
-                        particle.clear();
-                        particle.rect(0, 0, 8, 8).fill(color);
-                    }
-                });
             }
         });
 
@@ -565,6 +473,7 @@ class PodmanCelebrationApp {
             this.resizeObserver?.disconnect();
 
             // Cleanup UI components first
+            this.particles?.destroy();
             this.performancePanel?.destroy();
             this.themeToggle?.destroy();
             this.tilingBackground?.destroy();
