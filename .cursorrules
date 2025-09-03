@@ -39,6 +39,32 @@ TypeScript and Pixi.js Best Practices:
 -   **IMPORTANT (Pixi.js 8.x)**: Use the new async initialization pattern: `const app = new Application(); await app.init(options);`
 -   Implement proper game loop using Pixi's ticker system for consistent updates and rendering.
 
+**TypeScript Strict Mode & `exactOptionalPropertyTypes`:**
+-   Use `exactOptionalPropertyTypes: true` for maximum type safety and clarity
+-   Prefer explicit union types `property: Type | undefined` over optional syntax `property?: Type`
+-   Optional properties (`property?: Type`) cannot be assigned `undefined` - they can only be absent
+-   Union types (`property: Type | undefined`) can be explicitly assigned `undefined` for cleanup
+-   Always initialize union type properties in constructors: `this.property = undefined;`
+-   Use union types for properties that need explicit cleanup in `destroy()` methods
+-   Example pattern for component properties:
+    ```typescript
+    class Component {
+        private sprite: Sprite | undefined;
+        private texture: Texture | undefined;
+        
+        constructor() {
+            this.sprite = undefined;
+            this.texture = undefined;
+        }
+        
+        destroy(): void {
+            this.sprite?.destroy();
+            this.sprite = undefined;
+            this.texture = undefined;
+        }
+    }
+    ```
+
 Pixi.js Specific Optimizations:
 
 -   Use sprite batching and container nesting wisely to reduce draw calls.
@@ -50,6 +76,15 @@ Pixi.js Specific Optimizations:
 -   Use ParticleContainer for large numbers of similar sprites.
 -   Implement culling for off-screen objects to reduce rendering load.
 -   Take advantage of improved Graphics API with method chaining (e.g., `graphics.rect(0,0,100,100).fill(0xff0000)`)
+
+**Pixel-Perfect Rendering & Tiling Backgrounds:**
+-   Use `TilingSprite` for efficient repeating background patterns - single draw call covers entire screen
+-   Configure textures with `scaleMode: 'nearest'`, `wrapMode: 'repeat'`, `mipmap: false` for pixel-perfect tiling
+-   Set global `roundPixels: true` in application options and on individual sprites for pixel-aligned rendering
+-   Always round positions and dimensions to whole pixels: `Math.round(x)`, `Math.round(y)`
+-   Use `zIndex: -1000` and `addChildAt(sprite, 0)` to ensure backgrounds render behind all elements
+-   For 8x8 or small tile textures: extremely efficient (~256 bytes GPU memory, perfect cache performance)
+-   Set `alphaMode: 'premultiply-alpha-on-upload'` for optimal alpha blending performance
 
 Performance Optimization:
 
@@ -66,6 +101,27 @@ Performance Optimization:
 -   Implement lazy loading where appropriate.
 -   Use pre-fetching for critical data and assets.
 
+**Performance Monitoring for Component Architecture:**
+-   Add performance timing to component lifecycle methods (initialize, resize, updateTheme, destroy)
+-   Use `performance.now()` for high-precision timing measurements in critical operations
+-   Log performance metrics with sufficient context (screen dimensions, component counts, theme state)
+-   Monitor component initialization times to identify bottlenecks in startup sequence
+-   Track memory usage patterns during component creation and destruction
+-   Implement performance budgets for component initialization (e.g., <16ms for smooth 60fps)
+-   Use sampling for performance monitoring in update loops to avoid measurement overhead
+-   Log before/after states for operations to track changes in component properties
+-   Monitor texture loading performance and log detailed asset information for debugging
+-   Implement performance regression detection by comparing timing data across builds
+-   Use performance profiling to validate that component extraction improves rather than degrades performance
+
+**Asset Loading & Texture Management:**
+-   Use `Assets.load()` for modern async texture loading with proper error handling
+-   Always validate loaded assets before use: `if (!texture) throw new Error(...)`
+-   Set texture properties immediately after loading: `scaleMode`, `wrapMode`, `alphaMode`
+-   Small tile textures (8x8, 16x16) provide excellent cache performance and minimal memory usage
+-   Use absolute paths for public assets: `/assets/sprites/texture.png` (not relative)
+-   Implement fallback backgrounds when texture loading fails to maintain app stability
+
 Mobile Optimization (Ionic Capacitor):
 
 -   Implement touch controls and gestures optimized for mobile devices.
@@ -80,6 +136,12 @@ Web Deployment (Vercel/Cloudflare):
 -   Implement proper caching strategies for static assets to improve load times.
 -   Utilize CDN capabilities for faster asset delivery.
 -   Implement progressive loading techniques to improve initial load time and time-to-interactivity.
+
+**Content Security Policy (CSP) for Pixi.js:**
+-   Add `worker-src 'self' blob:` to CSP for Pixi.js texture loading workers
+-   Include `img-src 'self' data: blob:` for texture and asset loading
+-   Use `script-src 'self' 'unsafe-eval'` if needed for WebGPU shader compilation
+-   Test CSP policies thoroughly in development to prevent production issues
 
 Dependencies and External Libraries:
 
@@ -104,6 +166,55 @@ Code Structure and Organization:
 -   Implement a robust state management system for game progression and save states.
 -   Use design patterns appropriate for game development (e.g., Observer, Command, State patterns).
 
+**Application Architecture & Main Class Patterns:**
+-   Keep main application classes focused on orchestration rather than implementation details
+-   Main application responsibilities: initialization sequence, component coordination, high-level lifecycle management
+-   Extract specific concerns into dedicated managers when main class exceeds reasonable size (~400-500 lines)
+-   Use composition over inheritance for complex behaviors
+-   Implement clear initialization phases: Pixi setup → theme management → component creation → event binding → start
+-   Create consistent component lifecycle patterns:
+    1. **Construction**: Basic setup, property initialization
+    2. **Initialize**: Async setup, asset loading, complex initialization
+    3. **Registration**: Register with managers, establish relationships
+    4. **Activation**: Start event loops, enable interactions
+-   Use dependency injection for component configuration and testing
+-   Implement proper error boundaries at application level with graceful degradation
+-   Maintain separation between application logic and rendering concerns
+-   Design for testability: avoid tight coupling between components
+-   Use observer patterns for decoupled communication between major subsystems
+
+**Component Architecture Patterns:**
+-   Create self-contained components extending Pixi.js Container with complete lifecycle management
+-   Implement async `initialize()` method for components requiring asset loading
+-   Make components theme-aware with `updateTheme(themeConfig)` method for runtime theme switching
+-   Use `resize(width, height)` method for responsive components that adapt to screen changes
+-   Implement proper `destroy()` cleanup with performance timing and detailed logging
+-   Store component state flags: `isInitialized`, `isReady`, `hasError` for robust state management
+-   Use descriptive component names and zIndex values for clear rendering order control
+-   Design components with graceful degradation: continue app operation even if component fails
+
+**Component Extraction & Refactoring Patterns:**
+-   Extract complex logic from main application classes when they exceed ~400-500 lines
+-   Identify extraction opportunities: scene creation, event handling, layout management, UI management
+-   Create specialized manager classes for cross-cutting concerns:
+    -   `EventManager`: keyboard shortcuts, resize events, interaction handling
+    -   `LayoutManager`: component positioning, screen adaptation, responsive layouts
+    -   `SceneManager`: scene creation, content management, animation coordination
+-   Follow the Single Responsibility Principle: each component should have one clear purpose
+-   Maintain consistent interfaces across extracted components (initialize, updateTheme, resize, destroy)
+-   Register extracted components with coordinating managers for centralized control
+-   Use dependency injection patterns for component configuration:
+    ```typescript
+    const eventManager = new EventManager({
+        performancePanel: this.performancePanel,
+        onResize: (width, height) => this.handleResize(width, height),
+        enableResize: config.enableResize
+    });
+    ```
+-   Implement proper error boundaries: extracted components should fail gracefully without crashing the app
+-   Maintain backwards compatibility when extracting: ensure existing APIs continue to work
+-   Document component interfaces and responsibilities clearly for team understanding
+
 Modern Web Standards:
 
 -   Implement proper accessibility features (ARIA labels, keyboard navigation, screen reader support).
@@ -126,6 +237,32 @@ Testing and Quality Assurance:
 -   Set up automated builds and testing in the CI/CD pipeline
 -   Use global error and alert handlers.
 -   Integrate a crash reporting service for the application.
+
+**Code Quality & Linting Best Practices:**
+-   Use ESLint with strict rules and multiple plugins for comprehensive code quality
+-   Configure `perfectionist` plugin for consistent import sorting, but be aware of conflicts with prettier
+-   Use `eslint-disable` comments sparingly and only for specific cases (e.g., `security/detect-object-injection`)
+-   Extract magic numbers into named constants to improve readability and maintainability
+-   Handle circular fix warnings by temporarily disabling conflicting rules on specific files
+-   Set up automated formatting with prettier and import organization
+-   Use `lint-staged` for pre-commit hooks to ensure code quality
+-   Common linting patterns for game development:
+    -   Allow game-related magic numbers: `0, 1, 2, 30, 60, 90, 180, 360` (angles, common values)
+    -   Use `--fix` flag for automatic fixes, but review changes carefully
+    -   Configure import order: parent imports → external types → local types
+-   Address TypeScript errors immediately - don't let them accumulate
+-   Use consistent error handling patterns across components
+-   Implement comprehensive logging at appropriate levels (debug, info, warn, error)
+
+**Comprehensive Logging & Debugging:**
+-   Log component lifecycle: constructor, initialize, resize, updateTheme, destroy with timing data
+-   Include performance.now() timestamps for operation timing (texture loading, initialization, cleanup)
+-   Log texture properties and dimensions for debugging asset issues
+-   Use different log levels appropriately: debug for verbose operations, info for key milestones, error for failures
+-   Avoid log spam in update loops: use sampling (Math.random() < 0.001) or change detection
+-   Include context data: screen dimensions, theme state, component state, asset paths
+-   Log before and after states for operations: children counts, dimensions, positions
+-   Implement graceful fallbacks with detailed error logging for production stability
 
 When suggesting code or solutions:
 
