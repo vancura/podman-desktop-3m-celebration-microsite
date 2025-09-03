@@ -1,0 +1,31 @@
+{
+  "version": "0.2",
+  "ignorePaths": [],
+  "dictionaryDefinitions": [],
+  "dictionaries": [],
+  "words": [
+    "antialiasing",
+    "dotenv",
+    "ehthumbs",
+    "eslintcache",
+    "jspm",
+    "Microbundle",
+    "Microsite",
+    "nosniff",
+    "nuxt",
+    "pids",
+    "Pixi",
+    "stylelintcache",
+    "Václav",
+    "vancura",
+    "Vančura",
+    "vercel",
+    "Vite",
+    "vuepress",
+    "WCAG",
+    "webgpu",
+    "webp"
+  ],
+  "ignoreWords": [],
+  "import": []
+}
