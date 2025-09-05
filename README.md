@@ -1,14 +1,14 @@
 # Podman Desktop – 3 Million Downloads Celebration
 
-A fast, modern Pixi.js-powered microsite celebrating Podman Desktop reaching 3  
-million downloads. Podman Desktop is the best free and open source tool for developers to work with Containers and
-Kubernetes. This interactive experience is built with TypeScript, featuring WebGL/WebGPU rendering, theme switching,
-performance monitoring, and audio support.
+A fast, modern Pixi.js-powered microsite celebrating Podman Desktop reaching 3 million downloads. Podman Desktop is the
+best free and open source tool for developers to work with Containers and Kubernetes. This interactive experience is
+built with TypeScript, featuring WebGL/WebGPU rendering, particle systems, theme switching, and performance monitoring.
 
 ## Features
 
 - **High-Performance Rendering**: Pixi.js 8.13.0 with WebGL/WebGPU support and intelligent fallback
-- **Responsive Design**: Full-screen canvas that adapts to any screen size with proper vertical/horizontal centering
+- **Interactive Particle Systems**: Symmetrical particles with noise-driven swarms for dynamic visuals
+- **Responsive Design**: Full-screen canvas that adapts to any screen size with proper centering
 - **Retina/HiDPI Support**: Crystal-clear graphics on high-resolution displays with automatic resolution detection
 - **Modern UI Components**: Rounded corners, smooth animations, and polished visual design
 - **Theme System**: Light/dark/system theme detection with manual override and live theme switching
@@ -18,14 +18,13 @@ performance monitoring, and audio support.
 - **Modern Development**: Hot reload with Vite 7.x for lightning-fast iteration
 - **Accessibility**: WCAG compliant with screen reader support and keyboard navigation
 - **SEO Optimized**: Meta tags, Open Graph support, and proper semantic HTML
-- **GDPR Compliant**: Smart cookie usage based on user location detection
 
 ## Quick Start
 
 ### Prerequisites
 
 - Node.js 18.0.0 or higher
-- pnpm
+- pnpm 10.15.1 or higher
 - Git with GPG or SSH signing configured (required for commits)
 
 ### Installation
@@ -66,7 +65,7 @@ git config --global commit.gpgsign true
 pnpm run dev
 ```
 
-5. Open your browser and navigate to `http://localhost:3000` (or the port shown in terminal)
+5. Open your browser and navigate to `http://localhost:3000`
 
 ## Development
 
@@ -88,10 +87,10 @@ The project uses **Prettier** with a comprehensive configuration in `.prettierrc
 - **Base Settings**: Single quotes, 4-space indentation, 100-character line width
 - **Import Organization**: Automatic import sorting with `prettier-plugin-organize-imports`
 - **File-Specific Rules**:
-  - Markdown: 80 characters, 2-space indentation
+  - Markdown: 120 characters, 2-space indentation
   - JSON/YAML: 2-space indentation
   - CSS: Double quotes, 4-space indentation
-  - HTML: 2-space indentation, 120-character width
+  - HTML: 4-space indentation, 120-character width
 - **Line Endings**: LF (Unix-style) for cross-platform compatibility
 
 Prettier runs automatically via git hooks and can be manually executed with `pnpm run format`.
@@ -104,8 +103,7 @@ This project uses **Husky** for automated git hooks to ensure code quality:
 
 Automatically runs on every commit:
 
-- **Lint-staged**: Runs ESLint and Prettier on staged files only
-- **Type checking**: Validates TypeScript types
+- **Lint-staged**: Runs Prettier on staged files only
 - **Code formatting**: Auto-formats staged files
 
 #### Commit Message Hook
@@ -131,8 +129,13 @@ git commit --no-verify -m "emergency fix"
 ```text
 src/
 ├── components/          # Pixi.js UI components
-│   ├── PerformancePanel.ts
-│   └── ThemeToggle.ts
+│   ├── CelebrationScene.ts      # Main celebration scene
+│   ├── EventManager.ts          # Event handling system
+│   ├── LayoutManager.ts         # Layout management
+│   ├── PerformancePanel.ts      # Performance monitoring UI
+│   ├── SymmetricalParticles.ts  # Particle systems
+│   ├── ThemeToggle.ts           # Theme switching UI
+│   └── TilingBackground.ts      # Background rendering
 ├── config/             # Configuration files
 │   └── pixi.ts         # Pixi.js settings and options
 ├── types/              # TypeScript type definitions
@@ -143,6 +146,11 @@ src/
 │   ├── sound.ts        # Audio management
 │   └── theme.ts        # Theme management
 └── main.ts            # Application entry point
+
+public/
+├── assets/
+│   └── sprites/        # Image assets
+└── manifest.json       # Web app manifest
 ```
 
 ### Configuration
@@ -212,15 +220,14 @@ The built files will be in the `dist/` directory, ready for deployment to any st
 
 No environment variables are required for basic functionality. All configuration is handled through the config files.
 
-## 🔧 Performance Optimization
+## Performance Optimization
 
 The microsite is optimized for speed and efficiency:
 
-- **Code Splitting**: Automatic chunking for optimal loading
+- **Code Splitting**: Automatic chunking for optimal loading (Pixi.js and vendor chunks)
 - **Asset Optimization**: Smart audio loading with existence checks
-- **Lazy Loading**: Resources loaded on demand with graceful fallbacks
 - **Memory Management**: Proper cleanup, disposal, and error handling
-- **Power Efficiency**: Adaptive performance based on device capabilities and battery status
+- **Power Efficiency**: Adaptive performance based on device capabilities
 - **WebGL/WebGPU**: Intelligent renderer selection with automatic fallback
 - **Resolution Scaling**: Automatic retina/HiDPI detection and optimization
 
@@ -262,15 +269,6 @@ Accessibility features include:
 - **High Contrast Mode**: Automatic detection and adaptation
 - **Reduced Motion**: Respects `prefers-reduced-motion` setting
 - **Focus Management**: Clear focus indicators and logical tab order
-
-## Privacy & GDPR
-
-The microsite respects user privacy:
-
-- **No Tracking**: No analytics or tracking cookies by default
-- **Smart Cookie Usage**: Regional detection for GDPR compliance
-- **Local Storage**: Theme preferences stored locally (where permitted)
-- **No External Requests**: Self-contained for privacy
 
 ## Contributing
 
@@ -336,5 +334,5 @@ Built by [@vancura](https://github.com/vancura) for the Podman Desktop community
 
 ---
 
-**Tech Stack**: Pixi.js 8.13.0, TypeScript 5.9.x, Vite 7.x, @pixi/sound 6.x, Husky + lint-staged, ESLint 9.x, Prettier
-3.x
+**Tech Stack**: Pixi.js 8.13.0, TypeScript 5.9.x, Vite 7.x, @pixi/sound 6.x, Husky 9.x + lint-staged 16.x, ESLint 9.x,
+Prettier 3.x, alea 1.x, simplex-noise 4.x
