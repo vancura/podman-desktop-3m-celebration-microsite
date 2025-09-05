@@ -1,7 +1,7 @@
 import { Container, Text, TextStyle } from 'pixi.js';
 
 import { logger } from '../utils/logger';
-import { Particles } from './Particles';
+import { SymmetricalParticles } from './SymmetricalParticles';
 
 import type { ThemeConfig } from '../types/theme';
 
@@ -33,7 +33,7 @@ export class CelebrationScene extends Container {
 
     private titleText: Text | undefined;
     private subtitleText: Text | undefined;
-    private particles: Particles | undefined;
+    private particles: SymmetricalParticles | undefined;
     private currentThemeConfig: ThemeConfig;
     private isInitialized = false;
 
@@ -139,7 +139,8 @@ export class CelebrationScene extends Container {
     }
 
     private createParticles(): void {
-        this.particles = new Particles(this.currentThemeConfig);
+        this.particles = new SymmetricalParticles(this.currentThemeConfig);
+
         this.addChild(this.particles);
 
         logger.debug('Particles created and added to scene');
