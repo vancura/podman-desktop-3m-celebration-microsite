@@ -46,10 +46,12 @@ export class CelebrationScene extends Container {
         this.particles = undefined;
         this.zIndex = CelebrationScene.CONFIG.Z_INDEX_ABOVE_BACKGROUND;
 
+        /*
         logger.debug('CelebrationScene constructor', {
             theme: themeConfig.theme,
             zIndex: this.zIndex,
         });
+        */
     }
 
     async initialize(screenWidth: number, screenHeight: number): Promise<void> {
@@ -110,10 +112,12 @@ export class CelebrationScene extends Container {
         this.titleText.anchor.set(CelebrationScene.CONFIG.CENTER_ANCHOR);
         this.addChild(this.titleText);
 
+        /*
         logger.debug('Title text created', {
             text: this.titleText.text,
             fontSize: titleStyle.fontSize,
         });
+        */
     }
 
     private createSubtitleText(): void {
@@ -132,10 +136,12 @@ export class CelebrationScene extends Container {
         this.subtitleText.anchor.set(CelebrationScene.CONFIG.CENTER_ANCHOR);
         this.addChild(this.subtitleText);
 
+        /*
         logger.debug('Subtitle text created', {
             text: this.subtitleText.text,
             fontSize: subtitleStyle.fontSize,
         });
+        */
     }
 
     private createParticles(): void {
@@ -143,7 +149,7 @@ export class CelebrationScene extends Container {
 
         this.addChild(this.particles);
 
-        logger.debug('Particles created and added to scene');
+        // logger.debug('Particles created and added to scene');
     }
 
     updateLayout(screenWidth: number, screenHeight: number): void {
@@ -169,12 +175,14 @@ export class CelebrationScene extends Container {
                 this.particles.resize(screenWidth, screenHeight);
             }
 
+            /*
             logger.debug('Scene layout updated', {
                 screenWidth,
                 screenHeight,
                 centerX,
                 centerY,
             });
+            */
         }
     }
 
@@ -206,7 +214,7 @@ export class CelebrationScene extends Container {
 
         this.particles?.updateTheme(themeConfig);
 
-        logger.debug('Scene theme updated', { theme: themeConfig.theme });
+        // logger.debug('Scene theme updated', { theme: themeConfig.theme });
     }
 
     updateAnimations(): void {
@@ -221,10 +229,12 @@ export class CelebrationScene extends Container {
         const destroyStartTime = performance.now();
 
         try {
+            /*
             logger.debug('Destroying celebration scene', {
                 childrenCount: this.children.length,
                 isInitialized: this.isInitialized,
             });
+            */
 
             this.particles?.destroy();
             this.removeChildren();
@@ -238,9 +248,11 @@ export class CelebrationScene extends Container {
 
             const destroyEndTime = performance.now();
 
+            /*
             logger.debug('Celebration scene destroyed', {
                 destroyTime: destroyEndTime - destroyStartTime,
             });
+            */
         } catch (error) {
             logger.error('Error destroying celebration scene', error);
         }

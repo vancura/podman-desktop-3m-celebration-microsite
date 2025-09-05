@@ -42,6 +42,9 @@ class PodmanCelebrationApp {
 
     async initialize(): Promise<void> {
         try {
+            // eslint-disable-next-line no-console
+            console.clear();
+
             logger.info('Initializing Podman Desktop 3M Celebration Microsite');
 
             await this.initializePixi();
@@ -130,7 +133,7 @@ class PodmanCelebrationApp {
     private setupLayoutManager(): void {
         this.layoutManager = new LayoutManager(this.app);
 
-        logger.debug('Layout manager setup complete');
+        // logger.debug('Layout manager setup complete');
     }
 
     private async initializeAudio(): Promise<void> {
@@ -209,7 +212,7 @@ class PodmanCelebrationApp {
 
         this.layoutManager?.updateComponent('celebrationScene', this.celebrationScene);
 
-        logger.debug('Celebration scene initialized and registered');
+        // logger.debug('Celebration scene initialized and registered');
     }
 
     private setupUI(): void {
@@ -255,7 +258,7 @@ class PodmanCelebrationApp {
             this.layoutManager.setComponents(components);
         }
 
-        logger.debug('UI components setup complete');
+        // logger.debug('UI components setup complete');
     }
 
     private setupEventHandlers(): void {
@@ -272,13 +275,13 @@ class PodmanCelebrationApp {
         this.eventManager = new EventManager(config);
         this.eventManager.setup();
 
-        logger.debug('Event handlers setup complete');
+        // logger.debug('Event handlers setup complete');
     }
 
     private handleResize(width: number, height: number): void {
         this.layoutManager?.handleResize(width, height);
 
-        logger.debug('Application resized via layout manager', { width, height });
+        // logger.debug('Application resized via layout manager', { width, height });
     }
 
     private startGameLoop(): void {
@@ -316,7 +319,7 @@ class PodmanCelebrationApp {
         this.performancePanel?.updateTheme(this.currentThemeConfig);
         this.themeToggle?.updateTheme(this.currentThemeConfig);
 
-        logger.debug('Theme updated', { theme: this.currentThemeConfig.theme });
+        // logger.debug('Theme updated', { theme: this.currentThemeConfig.theme });
     }
 
     private hideLoadingIndicator(): void {

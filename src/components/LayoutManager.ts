@@ -26,10 +26,12 @@ export class LayoutManager {
         this.currentWidth = app.screen.width;
         this.currentHeight = app.screen.height;
 
+        /*
         logger.debug('LayoutManager constructor', {
             initialWidth: this.currentWidth,
             initialHeight: this.currentHeight,
         });
+        */
     }
 
     setComponents(components: LayoutComponents): void {
@@ -37,12 +39,14 @@ export class LayoutManager {
 
         const getComponentStatus = (component: unknown): boolean => component !== undefined;
 
+        /*
         logger.debug('Layout components registered', {
             tilingBackground: getComponentStatus(components.tilingBackground),
             celebrationScene: getComponentStatus(components.celebrationScene),
             performancePanel: getComponentStatus(components.performancePanel),
             themeToggle: getComponentStatus(components.themeToggle),
         });
+        */
     }
 
     updateComponent<K extends keyof LayoutComponents>(
@@ -52,9 +56,11 @@ export class LayoutManager {
         // eslint-disable-next-line security/detect-object-injection
         this.components[componentName] = component;
 
+        /*
         logger.debug(`Layout component '${componentName}' updated`, {
             hasComponent: !!component,
         });
+        */
     }
 
     handleResize(width: number, height: number): void {
@@ -70,6 +76,7 @@ export class LayoutManager {
 
             const resizeEndTime = performance.now();
 
+            /*
             logger.debug('Resize handled successfully', {
                 width,
                 height,
@@ -77,7 +84,8 @@ export class LayoutManager {
                 componentsUpdated: Object.keys(this.components).filter(
                     key => this.components[key as keyof LayoutComponents]
                 ).length,
-            });
+            })
+            */
         } catch (error) {
             logger.error('Error during resize handling', {
                 error,
@@ -104,26 +112,32 @@ export class LayoutManager {
 
         // Performance panel manages its own positioning.
 
+        /*
         logger.debug('All component layouts updated', {
             width: this.currentWidth,
             height: this.currentHeight,
         });
+        */
     }
     destroy(): void {
         const destroyStartTime = performance.now();
 
         try {
+            /*
             logger.debug('Destroying layout manager', {
                 componentsCount: Object.keys(this.components).length,
             });
+            */
 
             this.components = {};
 
             const destroyEndTime = performance.now();
 
+            /*
             logger.debug('Layout manager destroyed', {
                 destroyTime: destroyEndTime - destroyStartTime,
             });
+            */
         } catch (error) {
             logger.error('Error destroying layout manager', error);
         }

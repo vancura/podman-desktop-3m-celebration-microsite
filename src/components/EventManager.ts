@@ -28,11 +28,13 @@ export class EventManager {
         this.enableResize = config.enableResize ?? pixiConfig.canvas.resizeToWindow;
         this.resizeObserver = undefined;
 
+        /*
         logger.debug('EventManager constructor', {
             enableResize: this.enableResize,
             hasPerformancePanel: Boolean(this.performancePanel),
             hasResizeHandler: Boolean(this.onResize),
         });
+        */
     }
 
     setup(): void {
@@ -60,28 +62,38 @@ export class EventManager {
             switch (event.code) {
                 case 'F1':
                     event.preventDefault();
+
                     this.performancePanel?.toggle();
-                    logger.debug('F1 pressed - toggled performance panel');
+
+                    // logger.debug('F1 pressed - toggled performance panel');
+
                     break;
 
                 case 'F2':
                     event.preventDefault();
+
                     soundManager.toggleMute();
-                    logger.debug('F2 pressed - toggled sound mute');
+
+                    // logger.debug('F2 pressed - toggled sound mute');
+
                     break;
 
                 case 'Escape':
                     (document.activeElement as HTMLElement)?.blur();
-                    logger.debug('Escape pressed - blurred active element');
+
+                    // logger.debug('Escape pressed - blurred active element');
+
                     break;
             }
         };
 
         window.addEventListener('keydown', keydownHandler);
 
+        /*
         logger.debug('Keyboard handlers setup', {
             shortcuts: ['F1 (Performance Panel)', 'F2 (Sound Toggle)', 'Escape (Blur)'],
         });
+        */
     }
 
     private setupResizeHandling(): void {
@@ -93,9 +105,9 @@ export class EventManager {
             this.resizeObserver.observe(document.body);
             this.handleResize();
 
-            logger.debug('Resize handling setup complete');
+            // logger.debug('Resize handling setup complete');
         } else {
-            logger.debug('Resize handling disabled or no handler provided');
+            // logger.debug('Resize handling disabled or no handler provided');
         }
     }
 
@@ -104,7 +116,7 @@ export class EventManager {
             this.resizeObserver.disconnect();
             this.resizeObserver = undefined;
 
-            logger.debug('Resize handling torn down');
+            // logger.debug('Resize handling torn down');
         }
     }
 
@@ -125,16 +137,18 @@ export class EventManager {
 
             this.onResize(clampedWidth, clampedHeight);
 
+            /*
             logger.debug('Resize handled', {
                 original: { width, height },
                 clamped: { width: clampedWidth, height: clampedHeight },
             });
+            */
         }
     }
 
     private setupPerformanceMonitoring(): void {
         if (pixiConfig.performance.enableFPSCounter) {
-            logger.debug('Performance monitoring enabled');
+            // logger.debug('Performance monitoring enabled');
         }
     }
 
@@ -142,10 +156,12 @@ export class EventManager {
         const destroyStartTime = performance.now();
 
         try {
+            /*
             logger.debug('Destroying event manager', {
                 isSetup: this.isSetup,
                 hasResizeObserver: !!this.resizeObserver,
             });
+            */
 
             this.teardownResizeHandling();
 
@@ -158,9 +174,11 @@ export class EventManager {
 
             const destroyEndTime = performance.now();
 
+            /*
             logger.debug('Event manager destroyed', {
                 destroyTime: destroyEndTime - destroyStartTime,
             });
+            */
         } catch (error) {
             logger.error('Error destroying event manager', error);
         }
